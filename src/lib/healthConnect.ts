@@ -28,8 +28,8 @@ export interface HealthConnectSyncPayload {
 
 interface HealthConnectPluginInterface {
   checkAvailability(): Promise<HealthConnectAvailability>;
-  checkPermissions(): Promise<HealthConnectPermissionStatus>;
-  requestPermissions(): Promise<HealthConnectPermissionStatus>;
+  checkHealthPermissions(): Promise<HealthConnectPermissionStatus>;
+  requestHealthPermissions(): Promise<HealthConnectPermissionStatus>;
   openHealthConnectSettings(): Promise<void>;
   syncRecentData(options?: { days?: number }): Promise<HealthConnectSyncPayload>;
 }
@@ -87,14 +87,14 @@ export async function hcCheckPermissions(): Promise<HealthConnectPermissionStatu
   if (!isAndroidHealthConnectCapable()) {
     return { granted: false, allGranted: false, grantedCount: 0, requiredCount: 4 };
   }
-  return HealthConnect.checkPermissions();
+  return HealthConnect.checkHealthPermissions();
 }
 
 export async function hcRequestPermissions(): Promise<HealthConnectPermissionStatus> {
   if (!isAndroidHealthConnectCapable()) {
     return { granted: false, allGranted: false, grantedCount: 0, requiredCount: 4 };
   }
-  return HealthConnect.requestPermissions();
+  return HealthConnect.requestHealthPermissions();
 }
 
 export async function hcOpenSettings(): Promise<void> {

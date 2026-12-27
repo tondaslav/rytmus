@@ -78,7 +78,7 @@ class HealthConnectPlugin : Plugin() {
     }
 
     @PluginMethod
-    fun checkPermissions(call: PluginCall) {
+    fun checkHealthPermissions(call: PluginCall) {
         val client = getClient()
         if (client == null) {
             val ret = JSObject()
@@ -107,7 +107,7 @@ class HealthConnectPlugin : Plugin() {
     }
 
     @PluginMethod
-    fun requestPermissions(call: PluginCall) {
+    fun requestHealthPermissions(call: PluginCall) {
         val mainActivity = activity as? MainActivity
         if (mainActivity == null) {
             call.reject("Hlavní aktivita není dostupná.")
