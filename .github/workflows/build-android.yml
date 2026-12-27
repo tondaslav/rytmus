@@ -75,5 +75,5 @@ jobs:
           else
             gh release create "${GITHUB_REF_NAME}" "${APK_NAME}" \
               --title "Rytmus ${GITHUB_REF_NAME} (Android + Health Connect)" \
-              --notes "Instalovatelná Android aplikace Rytmus s přímým napojením na Android Health Connect (kroky, spánek, váha, tréninky a sporty z Google Fit / Google Health), zapisováním jídel z fotky a 175+ českými potravinami. Provoz 0 Kč bez cloudu a bez reklam."
+              --notes "Instalovatelná Android aplikace Rytmus s přímým napojením na Android Health Connect (kroky, spánek, váha, tréninky a sporty z Google Fit / Google Health), zapisováním jídel z fotky a 220+ českými potravinami — rozumí běžným českým výrazům bez vážení (např. „fakt málo“, „trochu“, „kousek“, „pár kostiček“). Provoz 0 Kč bez cloudu a bez reklam."
           fi

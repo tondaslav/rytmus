@@ -14,8 +14,9 @@ import {
   Sparkles,
   Utensils,
 } from 'lucide-react';
-import { generateDailyCoachInsight, analyzeMealText } from '../lib/aiClient';
-import { computeWeightSeries, parseCzechMealText } from '../lib/czechNutrition';
+import { MealPreviewBox, applyUnmatchedPreset, type UnmatchedOverride } from '../components/MealPreviewBox';
+import { analyzeMealText, generateDailyCoachInsight, getSavedGeminiKey } from '../lib/aiClient';
+import { computeWeightSeries, parseCzechMealText, scaleParsedMeal } from '../lib/czechNutrition';
 import { formatNumberCs, getCurrentHourMinute, getLastNDates, suggestMealSlotNow } from '../lib/dates';
 import type {
   AiInsight,
@@ -85,12 +86,19 @@ export function TodayView({
 }: TodayViewProps) {
   const [mealText, setMealText] = useState('');
   const [mealSlot, setMealSlot] = useState<MealSlot>(suggestMealSlotNow);
+  const [portionScale, setPortionScale] = useState(1);
+  const [unmatchedOverride, setUnmatchedOverride] = useState<UnmatchedOverride | null>(null);
   const [mealBusy, setMealBusy] = useState(false);
   const [coachBusy, setCoachBusy] = useState(false);
   const [weightInput, setWeightInput] = useState('');
   const [stepsInput, setStepsInput] = useState('');
 
-  const livePreview = useMemo(() => parseCzechMealText(mealText), [mealText]);
+  const hasGeminiKey = Boolean(getSavedGeminiKey().key);
+  const rawPreview = useMemo(() => parseCzechMealText(mealText), [mealText]);
+  const effectivePreview = useMemo(() => {
+    const withPreset = applyUnmatchedPreset(rawPreview, unmatchedOverride);
+    return scaleParsedMeal(withPreset, portionScale);
+  }, [rawPreview, unmatchedOverride, portionScale]);
 
   const kcal = todayMeals.reduce((s, m) => s + m.kcal, 0);
   const proteinG = Math.round(todayMeals.reduce((s, m) => s + m.proteinG, 0));
@@ -133,9 +141,22 @@ export function TodayView({
     e?.preventDefault();
     const cleaned = mealText.trim();
     if (!cleaned || mealBusy) return;
+    const activeKey = Boolean(getSavedGeminiKey().key);
+    if (!activeKey && effectivePreview.items.length === 0) {
+      onNotify('Napiš prosím název jídla (gramáž psát nemusíš).');
+      return;
+    }
     setMealBusy(true);
     try {
-      const parsed = await analyzeMealText(cleaned, mealSlot);
+      const promptInput =
+        activeKey && portionScale !== 1
+          ? `${cleaned} (velikost porce ×${String(portionScale).replace('.', ',')})`
+          : cleaned;
+      const parsed = activeKey ? await analyzeMealText(promptInput, mealSlot) : effectivePreview;
+      if (parsed.items.length === 0) {
+        onNotify('Napiš prosím název jídla (gramáž psát nemusíš).');
+        return;
+      }
       onAddMeal({
         date,
         slot: mealSlot,
@@ -150,6 +171,8 @@ export function TodayView({
         source: parsed.engine,
       });
       setMealText('');
+      setPortionScale(1);
+      setUnmatchedOverride(null);
       onNotify(
         parsed.note
           ? `Zapsáno (${parsed.kcal} kcal) · ${parsed.note}`
@@ -240,7 +263,7 @@ export function TodayView({
                 <div>
                   <h2 id="w-quickmeal">Rychlý zápis jídla</h2>
                   <p className="muted" style={{ fontSize: '0.8rem' }}>
-                    Napiš normálně česky — odhad kalorií i maker uvidíš okamžitě.
+                    Napiš normálně česky — gramáž znát nemusíš (třeba „fakt málo“, „kousek“, „velká porce“).
                   </p>
                 </div>
               </div>
@@ -268,9 +291,13 @@ export function TodayView({
                   name="meal"
                   type="text"
                   enterKeyHint="done"
-                  placeholder="Např. 2 vejce, rohlík, šunka nebo 150g kuřecí prsa, rýže"
+                  placeholder="Např. sušené maso fakt málo, 2 vejce s rohlíkem, nebo miska ovesné kaše"
                   value={mealText}
-                  onChange={(e) => setMealText(e.target.value)}
+                  onChange={(e) => {
+                    setMealText(e.target.value);
+                    setPortionScale(1);
+                    setUnmatchedOverride(null);
+                  }}
                   onKeyDown={handleQuickMealKeyDown}
                 />
                 <select
@@ -291,26 +318,19 @@ export function TodayView({
               </div>
             </form>
 
-            {mealText.trim().length >= 2 && livePreview.items.length > 0 && (
-              <div className="preview-box" role="status" aria-live="polite">
-                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem' }}>
-                  <strong style={{ fontSize: '0.86rem' }}>Náhled odhadu: {livePreview.title}</strong>
-                  <span className="mono" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-                    {livePreview.kcal} kcal · B {livePreview.proteinG} g · S {livePreview.carbsG} g · T {livePreview.fatG} g
-                  </span>
-                </div>
-                {livePreview.items.map((it, idx) => (
-                  <div className="preview-item" key={`${it.name}-${idx}`}>
-                    <span>
-                      {it.name} <span className="subtle">({it.portion})</span>
-                      {!it.matched && <span className="tag amber" style={{ marginInlineStart: '0.4rem' }}>odhad</span>}
-                    </span>
-                    <span className="mono muted" style={{ fontSize: '0.8rem' }}>
-                      {it.kcal} kcal · {Math.round(it.proteinG)} g B
-                    </span>
-                  </div>
-                ))}
-              </div>
+            {mealText.trim().length >= 2 && (
+              <MealPreviewBox
+                parsed={effectivePreview}
+                scale={portionScale}
+                onChangeScale={setPortionScale}
+                customUnmatchedKcal={unmatchedOverride?.kcal ?? null}
+                onChangeUnmatchedKcal={(kcal, macros) => {
+                  if (kcal === null || !macros) setUnmatchedOverride(null);
+                  else setUnmatchedOverride({ kcal, ...macros });
+                }}
+                hasGeminiKey={hasGeminiKey}
+                onOpenSettings={() => onNavigate('settings')}
+              />
             )}
 
             {favoriteMeals.length > 0 && (

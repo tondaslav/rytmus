@@ -97,7 +97,7 @@ export async function analyzeMealText(text: string, slot: MealSlot): Promise<Par
       model: 'gemini-helium',
       store: false,
       system_instruction:
-        'Jsi přesný český nutriční asistent. Odhadni reálné porce, gramáže a makroživiny pro zadané jídlo. Pokud uživatel neuvede množství, použij běžnou českou porci. Odpověz výhradně platným JSON podle zadaného schématu.',
+        'Jsi přesný český nutriční asistent. Odhadni reálné porce, gramáže a makroživiny pro zadané jídlo. Pokud uživatel neuvede množství, použij běžnou českou porci. Rozuměj běžným českým opisům množství (např. „fakt málo“, „trošku“, „pár kousků“, „jen na chuť“, „velká porce“, „neznám gramáž“, „nevím kolik g vůbec“). Komentáře o nejistotě nebo gramáži NIKDY nepřidávej jako samostatnou položku jídla — použij je jen jako kontext pro velikost porce. Odpověz výhradně platným JSON podle zadaného schématu.',
       input: `Jídlo (${slot}): ${text}`,
       response_format: {
         type: 'text',

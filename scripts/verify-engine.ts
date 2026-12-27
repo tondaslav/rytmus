@@ -3,6 +3,7 @@ import {
   computeWeightSeries,
   generateLocalDailyCoach,
   parseCzechMealText,
+  scaleParsedMeal,
 } from '../src/lib/czechNutrition';
 import {
   applyFitnessImport,
@@ -178,5 +179,58 @@ const firstMerge = applyFitnessImport(createInitialState(), batch);
 assert(firstMerge.summary.stepsUpdated === 2 && firstMerge.summary.weightsUpdated === 2 && firstMerge.summary.workoutsAdded === 2, 'First import merge mismatch');
 const secondMerge = applyFitnessImport(firstMerge.nextState, batch);
 assert(secondMerge.summary.workoutsAdded === 0 && secondMerge.summary.workoutsSkipped === 2, 'Second import should skip duplicate workouts');
+
+// 11. Exact user complaint: dried meat + vague small amount + uncertainty commentary
+const jerky = parseCzechMealText('susene maso fakt malo, nevim kolik g vubec');
+console.log('Jerky:', jerky.title, jerky.kcal, 'kcal, grams:', jerky.items.map((i) => i.grams), 'portion:', jerky.items.map((i) => i.portion));
+assert(jerky.items.length === 1, `Expected 1 item for jerky, got ${jerky.items.length}`);
+assert(jerky.unmatchedCount === 0, `Expected 0 unmatched for jerky, got ${jerky.unmatchedCount}`);
+assert(jerky.items[0].name === 'Sušené maso (jerky)', `Unexpected jerky label: ${jerky.items[0].name}`);
+assert(jerky.items[0].grams >= 10 && jerky.items[0].grams <= 14, `Expected ~11 g jerky, got ${jerky.items[0].grams}`);
+assert(jerky.kcal >= 28 && jerky.kcal <= 40, `Expected 28-40 kcal jerky, got ${jerky.kcal}`);
+assert(jerky.detectedModifierLabel === 'fakt málo', `Expected modifier label 'fakt málo', got ${jerky.detectedModifierLabel}`);
+
+// 12. Comma-separated qualitative modifier applied retroactively
+const jerkyComma = parseCzechMealText('sušené maso, fakt málo');
+console.log('Jerky comma:', jerkyComma.title, jerkyComma.kcal, 'kcal, grams:', jerkyComma.items.map((i) => i.grams));
+assert(jerkyComma.items.length === 1, `Expected 1 item for comma jerky, got ${jerkyComma.items.length}`);
+assert(jerkyComma.unmatchedCount === 0, `Expected 0 unmatched for comma jerky`);
+assert(jerkyComma.items[0].grams >= 10 && jerkyComma.items[0].grams <= 14, `Expected ~11 g comma jerky, got ${jerkyComma.items[0].grams}`);
+
+// 13. Multi-item casual Czech with bramborová kaše collision check
+const casualLunch = parseCzechMealText('kousek kuřete, trochu bramborové kaše a malá hrstka mandlí');
+console.log('Casual lunch:', casualLunch.items.map((i) => `${i.name} (${i.portion})`));
+assert(casualLunch.items.length === 3, `Expected 3 items in casual lunch, got ${casualLunch.items.length}`);
+assert(casualLunch.unmatchedCount === 0, `Expected 0 unmatched in casual lunch, got ${casualLunch.unmatchedCount}`);
+assert(casualLunch.items[1].name === 'Bramborová kaše', `Expected Bramborová kaše, got ${casualLunch.items[1].name}`);
+
+// 14. Chocolate squares + commentary ignored
+const choco = parseCzechMealText('pár kostiček hořké čokolády, jen na chuť');
+console.log('Choco:', choco.title, choco.kcal, 'kcal, items:', choco.items.map((i) => `${i.name} (${i.portion})`));
+assert(choco.items.length === 1, `Expected 1 item for choco, got ${choco.items.length}`);
+assert(choco.unmatchedCount === 0, `Expected 0 unmatched for choco`);
+assert(choco.items[0].grams <= 20, `Expected small portion for choco, got ${choco.items[0].grams}`);
+
+// 15. Large pasta with meat
+const pasta = parseCzechMealText('velká porce špaget s masem');
+console.log('Pasta:', pasta.items.map((i) => `${i.name} (${i.portion})`));
+assert(pasta.items.length === 2, `Expected 2 items for pasta with meat, got ${pasta.items.length}`);
+assert(pasta.unmatchedCount === 0, `Expected 0 unmatched for pasta with meat`);
+assert(pasta.items[0].grams > 220, `Expected scaled-up pasta portion, got ${pasta.items[0].grams}`);
+
+// 16. Stem boundary safety ('medailonky' must NOT match 'Med')
+const medailonky = parseCzechMealText('medailonky');
+console.log('Medailonky:', medailonky.items.map((i) => `${i.name} (matched=${i.matched})`));
+assert(medailonky.items.every((i) => i.name !== 'Med'), 'medailonky must not false-match Med');
+
+// 17. Commentary-only input returns 0 items + helpful note
+const onlyCommentary = parseCzechMealText('nevím kolik g');
+assert(onlyCommentary.items.length === 0 && onlyCommentary.kcal === 0 && Boolean(onlyCommentary.note), 'Commentary-only input should return empty items with helpful note');
+
+// 18. scaleParsedMeal accuracy
+const baseJerky = parseCzechMealText('sušené maso');
+const scaledHalf = scaleParsedMeal(baseJerky, 0.5);
+assert(scaledHalf.items[0].grams === Math.round(baseJerky.items[0].grams * 0.5), `Expected half grams, got ${scaledHalf.items[0].grams}`);
+assert(Math.abs(scaledHalf.kcal - Math.round(baseJerky.kcal * 0.5)) <= 1, `Expected half kcal, got ${scaledHalf.kcal} vs ${baseJerky.kcal}`);
 
 console.log('ALL ENGINE CHECKS PASSED');

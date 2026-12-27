@@ -1,8 +1,9 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Camera, Pencil, Plus, Star, Trash2, Utensils } from 'lucide-react';
+import { MealPreviewBox, applyUnmatchedPreset, type UnmatchedOverride } from '../components/MealPreviewBox';
 import { ModalDialog } from '../components/ModalDialog';
-import { analyzeMealText } from '../lib/aiClient';
-import { parseCzechMealText } from '../lib/czechNutrition';
+import { analyzeMealText, getSavedGeminiKey } from '../lib/aiClient';
+import { parseCzechMealText, scaleParsedMeal } from '../lib/czechNutrition';
 import { formatNumberCs, suggestMealSlotNow } from '../lib/dates';
 import type { FavoriteMeal, MealEntry, MealSlot, UserProfile } from '../lib/types';
 import { MEAL_SLOT_LABELS } from '../lib/types';
@@ -40,6 +41,8 @@ export function NutritionView({
 }: NutritionViewProps) {
   const [text, setText] = useState('');
   const [slot, setSlot] = useState<MealSlot>(suggestMealSlotNow);
+  const [portionScale, setPortionScale] = useState(1);
+  const [unmatchedOverride, setUnmatchedOverride] = useState<UnmatchedOverride | null>(null);
   const [saveAsFavorite, setSaveAsFavorite] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -52,7 +55,12 @@ export function NutritionView({
 
   const [editing, setEditing] = useState<MealEntry | null>(null);
 
-  const livePreview = useMemo(() => parseCzechMealText(text), [text]);
+  const hasGeminiKey = Boolean(getSavedGeminiKey().key);
+  const rawPreview = useMemo(() => parseCzechMealText(text), [text]);
+  const effectivePreview = useMemo(() => {
+    const withPreset = applyUnmatchedPreset(rawPreview, unmatchedOverride);
+    return scaleParsedMeal(withPreset, portionScale);
+  }, [rawPreview, unmatchedOverride, portionScale]);
 
   const totalKcal = meals.reduce((s, m) => s + m.kcal, 0);
   const totalP = Math.round(meals.reduce((s, m) => s + m.proteinG, 0));
@@ -63,9 +71,22 @@ export function NutritionView({
     e?.preventDefault();
     const cleaned = text.trim();
     if (!cleaned || busy) return;
+    const activeKey = Boolean(getSavedGeminiKey().key);
+    if (!activeKey && effectivePreview.items.length === 0) {
+      onNotify('Napiš prosím název jídla (gramáž psát nemusíš).');
+      return;
+    }
     setBusy(true);
     try {
-      const parsed = await analyzeMealText(cleaned, slot);
+      const promptInput =
+        activeKey && portionScale !== 1
+          ? `${cleaned} (velikost porce ×${String(portionScale).replace('.', ',')})`
+          : cleaned;
+      const parsed = activeKey ? await analyzeMealText(promptInput, slot) : effectivePreview;
+      if (parsed.items.length === 0) {
+        onNotify('Napiš prosím název jídla (gramáž psát nemusíš).');
+        return;
+      }
       onAddMeal({
         date,
         slot,
@@ -91,6 +112,8 @@ export function NutritionView({
         });
       }
       setText('');
+      setPortionScale(1);
+      setUnmatchedOverride(null);
       setSaveAsFavorite(false);
       onNotify(`Zapsáno: ${parsed.kcal} kcal (${parsed.proteinG} g bílkovin).`);
     } finally {
@@ -187,7 +210,7 @@ export function NutritionView({
             <div>
               <h2 id="nut-quick-heading">Zapsat jídlo česky</h2>
               <p className="muted" style={{ fontSize: '0.8rem' }}>
-                Podporuje gramáže i běžné porce: rohlík, plátek, krajíc, lžíce, kelímek, odměrka…
+                Gramáž znát nemusíš — stačí „fakt málo“, „trochu“, „kousek“, „pár kostiček“ nebo „velká porce“.
               </p>
             </div>
           </div>
@@ -216,33 +239,29 @@ export function NutritionView({
               <textarea
                 id="meal-free-text"
                 rows={2}
-                placeholder="Např. 150g kuřecí prsa, 200g rýže, okurka nebo tvaroh s banánem a lžící arašídového másla"
+                placeholder="Např. sušené maso fakt málo, 2 vejce s rohlíkem, nebo miska ovesné kaše"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setPortionScale(1);
+                  setUnmatchedOverride(null);
+                }}
                 onKeyDown={handleKeyDown}
               />
             </div>
 
-            {text.trim().length >= 2 && livePreview.items.length > 0 && (
-              <div className="preview-box" role="status" aria-live="polite">
-                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem' }}>
-                  <strong>{livePreview.title}</strong>
-                  <span className="mono" style={{ fontWeight: 600 }}>
-                    {livePreview.kcal} kcal · B {livePreview.proteinG} g · S {livePreview.carbsG} g · T {livePreview.fatG} g
-                  </span>
-                </div>
-                {livePreview.items.map((it, idx) => (
-                  <div className="preview-item" key={`${it.name}-${idx}`}>
-                    <span>
-                      {it.name} <span className="subtle">({it.portion})</span>
-                      {!it.matched && <span className="tag amber" style={{ marginInlineStart: '0.4rem' }}>ruční kontrola</span>}
-                    </span>
-                    <span className="mono muted" style={{ fontSize: '0.8rem' }}>
-                      {it.kcal} kcal
-                    </span>
-                  </div>
-                ))}
-              </div>
+            {text.trim().length >= 2 && (
+              <MealPreviewBox
+                parsed={effectivePreview}
+                scale={portionScale}
+                onChangeScale={setPortionScale}
+                customUnmatchedKcal={unmatchedOverride?.kcal ?? null}
+                onChangeUnmatchedKcal={(kcal, macros) => {
+                  if (kcal === null || !macros) setUnmatchedOverride(null);
+                  else setUnmatchedOverride({ kcal, ...macros });
+                }}
+                hasGeminiKey={hasGeminiKey}
+              />
             )}
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
