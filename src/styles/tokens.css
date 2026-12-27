@@ -1,0 +1,179 @@
+:root {
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Raw light palette — Nordic Athletic Editorial */
+  --bg-light: #f6f5f0;
+  --surface-light: #ffffff;
+  --surface-alt-light: #efede5;
+  --surface-hover-light: #eae7dd;
+  --border-light: #e2dfd5;
+  --border-strong-light: #c9c4b6;
+  --text-light: #1a201d;
+  --text-muted-light: #59635d;
+  --text-subtle-light: #717b75;
+
+  --sage-light: #246446;
+  --sage-soft-light: #e6f1eb;
+  --sage-ink-light: #ffffff;
+  --terracotta-light: #be6031;
+  --terracotta-soft-light: #f9ece4;
+  --slate-light: #266489;
+  --slate-soft-light: #e6f0f6;
+  --amber-light: #9a6513;
+  --amber-soft-light: #faf1de;
+  --danger-light: #a63434;
+  --danger-soft-light: #fae9e9;
+
+  /* Raw dark palette */
+  --bg-dark: #101412;
+  --surface-dark: #171c19;
+  --surface-alt-dark: #1f2622;
+  --surface-hover-dark: #27302b;
+  --border-dark: #2a332e;
+  --border-strong-dark: #3b4741;
+  --text-dark: #f0f2ee;
+  --text-muted-dark: #a2aca6;
+  --text-subtle-dark: #7d8982;
+
+  --sage-dark: #63c393;
+  --sage-soft-dark: #1b3127;
+  --sage-ink-dark: #0e1e16;
+  --terracotta-dark: #e69d73;
+  --terracotta-soft-dark: #312119;
+  --slate-dark: #6eb3d8;
+  --slate-soft-dark: #182934;
+  --amber-dark: #e4b566;
+  --amber-soft-dark: #2e2517;
+  --danger-dark: #e37d7d;
+  --danger-soft-dark: #331c1c;
+
+  /* Fallback defaults (light) */
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-alt: var(--surface-alt-light);
+  --surface-hover: var(--surface-hover-light);
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --text: var(--text-light);
+  --text-muted: var(--text-muted-light);
+  --text-subtle: var(--text-subtle-light);
+
+  --accent: var(--sage-light);
+  --accent-soft: var(--sage-soft-light);
+  --accent-ink: var(--sage-ink-light);
+  --activity: var(--terracotta-light);
+  --activity-soft: var(--terracotta-soft-light);
+  --water: var(--slate-light);
+  --water-soft: var(--slate-soft-light);
+  --amber: var(--amber-light);
+  --amber-soft: var(--amber-soft-light);
+  --danger: var(--danger-light);
+  --danger-soft: var(--danger-soft-light);
+
+  --scrollbar-thumb: #b5b0a2;
+  --scrollbar-track: #ece9e0;
+  --shadow-sm: 0 1px 2px rgba(20, 26, 23, 0.04), 0 4px 14px rgba(20, 26, 23, 0.04);
+  --shadow-md: 0 8px 28px rgba(20, 26, 23, 0.12);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-alt: var(--surface-alt-dark);
+    --surface-hover: var(--surface-hover-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --text: var(--text-dark);
+    --text-muted: var(--text-muted-dark);
+    --text-subtle: var(--text-subtle-dark);
+
+    --accent: var(--sage-dark);
+    --accent-soft: var(--sage-soft-dark);
+    --accent-ink: var(--sage-ink-dark);
+    --activity: var(--terracotta-dark);
+    --activity-soft: var(--terracotta-soft-dark);
+    --water: var(--slate-dark);
+    --water-soft: var(--slate-soft-dark);
+    --amber: var(--amber-dark);
+    --amber-soft: var(--amber-soft-dark);
+    --danger: var(--danger-dark);
+    --danger-soft: var(--danger-soft-dark);
+
+    --scrollbar-thumb: #4b5650;
+    --scrollbar-track: #151a17;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.52);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+    --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --text: light-dark(var(--text-light), var(--text-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --text-subtle: light-dark(var(--text-subtle-light), var(--text-subtle-dark));
+
+    --accent: light-dark(var(--sage-light), var(--sage-dark));
+    --accent-soft: light-dark(var(--sage-soft-light), var(--sage-soft-dark));
+    --accent-ink: light-dark(var(--sage-ink-light), var(--sage-ink-dark));
+    --activity: light-dark(var(--terracotta-light), var(--terracotta-dark));
+    --activity-soft: light-dark(var(--terracotta-soft-light), var(--terracotta-soft-dark));
+    --water: light-dark(var(--slate-light), var(--slate-dark));
+    --water-soft: light-dark(var(--slate-soft-light), var(--slate-soft-dark));
+    --amber: light-dark(var(--amber-light), var(--amber-dark));
+    --amber-soft: light-dark(var(--amber-soft-light), var(--amber-soft-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+    --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+
+    --scrollbar-thumb: light-dark(#b5b0a2, #4b5650);
+    --scrollbar-track: light-dark(#ece9e0, #151a17);
+    --shadow-sm: light-dark(
+      0 1px 2px rgba(20, 26, 23, 0.04),
+      0 4px 14px rgba(0, 0, 0, 0.28)
+    );
+    --shadow-md: light-dark(
+      0 10px 30px rgba(20, 26, 23, 0.14),
+      0 14px 36px rgba(0, 0, 0, 0.56)
+    );
+  }
+
+  /* Follow system preference by default; meta override maps cleanly back to color-scheme */
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+  /* Radii & Spacing */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --rail-width: 236px;
+  --bottom-nav-height: 68px;
+}
+
+@supports not (scrollbar-color: auto) {
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 99px;
+  }
+  html::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
