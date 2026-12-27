@@ -87,7 +87,7 @@ h3 {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 1rem 1rem calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 1.75rem);
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 1.75rem);
 }
 
 .mobile-topbar {

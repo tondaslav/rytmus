@@ -3,15 +3,19 @@ import {
   ArrowDown,
   ArrowUp,
   Download,
+  ExternalLink,
   FileUp,
+  HeartPulse,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { ModalDialog } from '../components/ModalDialog';
 import { getSavedGeminiKey, saveGeminiKey, testGeminiKey } from '../lib/aiClient';
+import type { HealthConnectAvailability } from '../lib/healthConnect';
 import type {
   GistSyncConfig,
   GoalMode,
@@ -34,6 +38,16 @@ interface RoutineSettingsViewProps {
   systemIsDark: boolean;
   gistConfig: GistSyncConfig | null;
   syncBusy: boolean;
+  hcNative: boolean;
+  hcAvailability: HealthConnectAvailability | null;
+  hcGranted: boolean;
+  hcBusy: boolean;
+  hcLastSync: string | null;
+  hcAutoSync: boolean;
+  onToggleHcAutoSync: (enabled: boolean) => void;
+  onConnectHealthConnect: () => void;
+  onSyncHealthConnect: () => void;
+  onOpenHealthConnectSettings: () => void;
   onUpdateProfile: (patch: Partial<UserProfile>) => void;
   onDeleteTemplate: (id: string) => void;
   onChangeTheme: (pref: ThemePreference) => void;
@@ -65,6 +79,16 @@ export function RoutineSettingsView({
   systemIsDark,
   gistConfig,
   syncBusy,
+  hcNative,
+  hcAvailability,
+  hcGranted,
+  hcBusy,
+  hcLastSync,
+  hcAutoSync,
+  onToggleHcAutoSync,
+  onConnectHealthConnect,
+  onSyncHealthConnect,
+  onOpenHealthConnectSettings,
   onUpdateProfile,
   onDeleteTemplate,
   onChangeTheme,
@@ -176,9 +200,100 @@ export function RoutineSettingsView({
       <div className="notice accent">
         <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
-          <strong>Provoz 0 Kč navždy.</strong> Všechna tvoje data se ukládají bezpečně přímo v tomto prohlížeči. Žádná platební karta ani skryté poplatky.
+          <strong>Provoz 0 Kč navždy.</strong> Všechna tvoje data se ukládají bezpečně přímo v tomto zařízení. Žádná platební karta ani skryté poplatky.
         </div>
       </div>
+
+      {/* Health Connect (Android native or Web APK promo) */}
+      <section className="card">
+        <div className="card-head" style={{ flexWrap: 'wrap' }}>
+          <div className="card-head-title">
+            <span className="card-icon activity">
+              {hcNative ? <HeartPulse size={16} /> : <Smartphone size={16} />}
+            </span>
+            <div>
+              <h2>Health Connect (Google Fit / Google Health)</h2>
+              <p className="muted" style={{ fontSize: '0.8rem' }}>
+                {hcNative
+                  ? hcAvailability?.status === 'available'
+                    ? hcGranted
+                      ? 'Přímé čtení z telefonu je aktivní (kroky, váha, spánek, tréninky).'
+                      : 'Stačí jednou povolit přístup k datům z Health Connectu.'
+                    : hcAvailability?.status === 'update_required'
+                      ? 'Health Connect vyžaduje aktualizaci z Obchodu Play.'
+                      : 'Health Connect v tomto telefonu není dostupný.'
+                  : 'Přímá automatická synchronizace z Google Fit / Google Health funguje v naší Android aplikaci (.apk).'}
+              </p>
+            </div>
+          </div>
+          {hcNative && (
+            <span className={`tag ${hcGranted ? 'accent' : ''}`}>
+              {hcGranted ? 'Připojeno' : 'Nepřipojeno'}
+            </span>
+          )}
+        </div>
+
+        {hcNative ? (
+          <>
+            {hcLastSync && (
+              <p className="muted" style={{ fontSize: '0.82rem' }}>
+                Poslední synchronizace: {new Date(hcLastSync).toLocaleString('cs-CZ')}
+              </p>
+            )}
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.86rem', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={hcAutoSync}
+                onChange={(e) => onToggleHcAutoSync(e.target.checked)}
+              />
+              Synchronizovat automaticky při otevření aplikace
+            </label>
+            <div className="btn-row">
+              {!hcGranted ? (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={hcBusy || hcAvailability?.status !== 'available'}
+                  onClick={onConnectHealthConnect}
+                >
+                  <HeartPulse size={14} />
+                  {hcBusy ? 'Připojuji…' : 'Propojit a povolit přístup'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={hcBusy}
+                  onClick={onSyncHealthConnect}
+                >
+                  <RefreshCw size={14} />
+                  {hcBusy ? 'Synchronizuji…' : 'Synchronizovat posledních 14 dní'}
+                </button>
+              )}
+              <button type="button" className="btn btn-sm" onClick={onOpenHealthConnectSettings}>
+                Otevřít nastavení Health Connect
+              </button>
+            </div>
+            <p className="muted" style={{ fontSize: '0.78rem' }}>
+              Tip: v aplikaci <strong>Google Health</strong> nebo <strong>Google Fit</strong> měj zapnuté propojení s <strong>Health Connect</strong>, aby se kroky, spánek i tréninky přenášely automaticky.
+            </p>
+          </>
+        ) : (
+          <div className="btn-row">
+            <a
+              href="https://github.com/tondaslav/rytmus/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm"
+            >
+              <ExternalLink size={14} /> Stáhnout Android aplikaci (.apk)
+            </a>
+            <button type="button" className="btn btn-sm" onClick={onOpenFitnessImport}>
+              <FileUp size={14} /> Nebo importovat CSV / TCX / GPX
+            </button>
+          </div>
+        )}
+      </section>
 
       {/* Goals */}
       <section className="card">

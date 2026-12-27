@@ -10,6 +10,7 @@ import {
   Footprints,
   Moon,
   Plus,
+  RefreshCw,
   Sparkles,
   Utensils,
 } from 'lucide-react';
@@ -41,6 +42,12 @@ interface TodayViewProps {
   favoriteMeals: FavoriteMeal[];
   bodyMetrics: BodyMetric[];
   insight?: AiInsight;
+  hcNative: boolean;
+  hcGranted: boolean;
+  hcBusy: boolean;
+  hcLastSync: string | null;
+  onConnectHealthConnect: () => void;
+  onSyncHealthConnect: () => void;
   onUpdateLog: (patch: Partial<DailyLog>) => void;
   onAddMeal: (meal: Omit<MealEntry, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onLogFavorite: (fav: FavoriteMeal, slot: MealSlot) => void;
@@ -61,6 +68,12 @@ export function TodayView({
   favoriteMeals,
   bodyMetrics,
   insight,
+  hcNative,
+  hcGranted,
+  hcBusy,
+  hcLastSync,
+  onConnectHealthConnect,
+  onSyncHealthConnect,
   onUpdateLog,
   onAddMeal,
   onLogFavorite,
@@ -621,6 +634,30 @@ export function TodayView({
                 + Mobilita
               </button>
             </div>
+
+            {hcNative && (
+              <>
+                <div className="divider" />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <span className="muted" style={{ fontSize: '0.78rem' }}>
+                    {hcGranted
+                      ? hcLastSync
+                        ? `Health Connect · ${new Date(hcLastSync).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}`
+                        : 'Health Connect připojen'
+                      : 'Načíst kroky, spánek a tréninky automaticky'}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={hcBusy}
+                    onClick={hcGranted ? onSyncHealthConnect : onConnectHealthConnect}
+                  >
+                    <RefreshCw size={14} />
+                    {hcBusy ? 'Synchronizuji…' : hcGranted ? 'Sync Health Connect' : 'Propojit Health Connect'}
+                  </button>
+                </div>
+              </>
+            )}
           </section>
         );
 

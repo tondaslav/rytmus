@@ -9,9 +9,12 @@
     "build:single": "SINGLEFILE=1 vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
-    "test:engine": "bun run scripts/verify-engine.ts"
+    "test:engine": "bun run scripts/verify-engine.ts",
+    "android:sync": "bun run build && bun x cap sync android",
+    "android:apk": "bun run android:sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor/core": "^8.0.0",
     "@google/genai": "^3.8.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
@@ -19,6 +22,8 @@
     "temporal-polyfill": "^0.3.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.1",

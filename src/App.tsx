@@ -19,6 +19,19 @@ import {
 } from './lib/dates';
 import { loadGistConfig, saveGistConfig, syncWithGitHubGist } from './lib/gistSync';
 import {
+  formatHealthConnectSummary,
+  getHealthConnectAutoSync,
+  getLastHealthConnectSync,
+  hcCheckAvailability,
+  hcCheckPermissions,
+  hcOpenSettings,
+  hcRequestPermissions,
+  isAndroidHealthConnectCapable,
+  setHealthConnectAutoSync,
+  syncFromHealthConnect,
+  type HealthConnectAvailability,
+} from './lib/healthConnect';
+import {
   createEmptyDailyLog,
   createInitialState,
   generateDemo14Days,
@@ -124,6 +137,15 @@ export function App() {
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [photoModalSlot, setPhotoModalSlot] = useState<MealSlot>(suggestMealSlotNow);
   const [importModalOpen, setImportModalOpen] = useState(false);
+
+  const hcNative = useMemo(() => isAndroidHealthConnectCapable(), []);
+  const [hcAvailability, setHcAvailability] = useState<HealthConnectAvailability | null>(null);
+  const [hcGranted, setHcGranted] = useState(false);
+  const [hcBusy, setHcBusy] = useState(false);
+  const [hcLastSync, setHcLastSync] = useState<string | null>(() => getLastHealthConnectSync());
+  const [hcAutoSync, setHcAutoSync] = useState<boolean>(() => getHealthConnectAutoSync());
+  const hcLastAutoAttemptRef = useRef<number>(0);
+
   const autoSyncTimer = useRef<number | null>(null);
   const latestStateRef = useRef<AppState | null>(null);
 
@@ -237,6 +259,112 @@ export function App() {
     },
     [gistConfig, runSync]
   );
+
+  const runHealthConnectSync = useCallback(
+    async (silent = false) => {
+      if (!hcNative || !latestStateRef.current || hcBusy) return;
+      setHcBusy(true);
+      try {
+        const res = await syncFromHealthConnect(latestStateRef.current, 14);
+        latestStateRef.current = res.nextState;
+        commitState(() => res.nextState);
+        setHcLastSync(res.syncedAt);
+        if (!silent) {
+          notify(formatHealthConnectSummary(res.summary));
+        }
+      } catch (err) {
+        if (!silent) {
+          notify(`Health Connect: ${err instanceof Error ? err.message : 'nepodařilo se načíst data'}`);
+        }
+      } finally {
+        setHcBusy(false);
+      }
+    },
+    [hcNative, hcBusy, commitState, notify]
+  );
+
+  const handleConnectHealthConnect = useCallback(async () => {
+    if (!hcNative) return;
+    setHcBusy(true);
+    try {
+      const avail = await hcCheckAvailability();
+      setHcAvailability(avail);
+      if (!avail.available) {
+        notify(
+          avail.status === 'update_required'
+            ? 'Aktualizuj prosím Health Connect v Obchodě Play.'
+            : 'Health Connect v tomto telefonu není dostupný.'
+        );
+        return;
+      }
+      const perms = await hcRequestPermissions();
+      setHcGranted(perms.granted);
+      if (perms.granted) {
+        const current = latestStateRef.current;
+        if (current) {
+          const res = await syncFromHealthConnect(current, 14);
+          latestStateRef.current = res.nextState;
+          commitState(() => res.nextState);
+          setHcLastSync(res.syncedAt);
+          notify(formatHealthConnectSummary(res.summary));
+        } else {
+          notify('Health Connect připojen.');
+        }
+      } else {
+        notify('Přístup k Health Connect nebyl povolen.');
+      }
+    } catch (err) {
+      notify(`Health Connect: ${err instanceof Error ? err.message : 'chyba propojení'}`);
+    } finally {
+      setHcBusy(false);
+    }
+  }, [hcNative, commitState, notify]);
+
+  const handleToggleHcAutoSync = useCallback((enabled: boolean) => {
+    setHcAutoSync(enabled);
+    setHealthConnectAutoSync(enabled);
+  }, []);
+
+  // Initialize Health Connect status and auto-sync on Android launch / foreground resume
+  useEffect(() => {
+    if (!hcNative || !state) return;
+    let active = true;
+    void (async () => {
+      try {
+        const avail = await hcCheckAvailability();
+        if (!active) return;
+        setHcAvailability(avail);
+        if (!avail.available) return;
+        const perms = await hcCheckPermissions();
+        if (!active) return;
+        setHcGranted(perms.granted);
+        if (perms.granted && hcAutoSync && Date.now() - hcLastAutoAttemptRef.current > 300_000) {
+          hcLastAutoAttemptRef.current = Date.now();
+          await runHealthConnectSync(true);
+        }
+      } catch {
+        // ignore startup check errors
+      }
+    })();
+
+    const onVisibility = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        hcAutoSync &&
+        hcGranted &&
+        Date.now() - hcLastAutoAttemptRef.current > 300_000
+      ) {
+        hcLastAutoAttemptRef.current = Date.now();
+        void runHealthConnectSync(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hcNative, Boolean(state), hcAutoSync, hcGranted]);
 
   // Domain mutators
   const updateProfile = useCallback(
@@ -614,6 +742,12 @@ export function App() {
             favoriteMeals={state.favoriteMeals}
             bodyMetrics={state.bodyMetrics}
             insight={todayInsight}
+            hcNative={hcNative}
+            hcGranted={hcGranted}
+            hcBusy={hcBusy}
+            hcLastSync={hcLastSync}
+            onConnectHealthConnect={() => void handleConnectHealthConnect()}
+            onSyncHealthConnect={() => void runHealthConnectSync(false)}
             onUpdateLog={(patch) => updateDailyLog(date, patch)}
             onAddMeal={addMeal}
             onLogFavorite={logFavorite}
@@ -654,6 +788,11 @@ export function App() {
             profile={state.profile}
             workouts={state.workouts}
             templates={state.workoutTemplates}
+            hcNative={hcNative}
+            hcGranted={hcGranted}
+            hcBusy={hcBusy}
+            onConnectHealthConnect={() => void handleConnectHealthConnect()}
+            onSyncHealthConnect={() => void runHealthConnectSync(false)}
             onAddWorkout={addWorkout}
             onDeleteWorkout={deleteWorkout}
             onAddTemplate={addTemplate}
@@ -689,6 +828,16 @@ export function App() {
             systemIsDark={systemIsDark}
             gistConfig={gistConfig}
             syncBusy={syncBusy}
+            hcNative={hcNative}
+            hcAvailability={hcAvailability}
+            hcGranted={hcGranted}
+            hcBusy={hcBusy}
+            hcLastSync={hcLastSync}
+            hcAutoSync={hcAutoSync}
+            onToggleHcAutoSync={handleToggleHcAutoSync}
+            onConnectHealthConnect={() => void handleConnectHealthConnect()}
+            onSyncHealthConnect={() => void runHealthConnectSync(false)}
+            onOpenHealthConnectSettings={() => void hcOpenSettings()}
             onUpdateProfile={updateProfile}
             onDeleteTemplate={deleteTemplate}
             onChangeTheme={handleChangeTheme}

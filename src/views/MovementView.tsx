@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Activity, BookmarkPlus, Dumbbell, FileUp, Plus, Trash2 } from 'lucide-react';
+import { Activity, BookmarkPlus, Dumbbell, FileUp, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { estimateWorkoutKcal, getLastExercisePerformance } from '../lib/czechNutrition';
 import { formatCzechShortDate, getLastNDates } from '../lib/dates';
 import type {
@@ -17,6 +17,11 @@ interface MovementViewProps {
   profile: UserProfile;
   workouts: WorkoutEntry[];
   templates: WorkoutTemplate[];
+  hcNative: boolean;
+  hcGranted: boolean;
+  hcBusy: boolean;
+  onConnectHealthConnect: () => void;
+  onSyncHealthConnect: () => void;
   onAddWorkout: (w: Omit<WorkoutEntry, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onDeleteWorkout: (id: string) => void;
   onAddTemplate: (t: Omit<WorkoutTemplate, 'id' | 'createdAt' | 'updatedAt'>) => void;
@@ -39,6 +44,11 @@ export function MovementView({
   profile,
   workouts,
   templates,
+  hcNative,
+  hcGranted,
+  hcBusy,
+  onConnectHealthConnect,
+  onSyncHealthConnect,
   onAddWorkout,
   onDeleteWorkout,
   onAddTemplate,
@@ -647,6 +657,17 @@ export function MovementView({
         <div className="card-head" style={{ flexWrap: 'wrap' }}>
           <h2>Historie aktivit</h2>
           <div className="btn-row">
+            {hcNative && (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={hcBusy}
+                onClick={hcGranted ? onSyncHealthConnect : onConnectHealthConnect}
+              >
+                <RefreshCw size={14} />
+                {hcBusy ? 'Sync…' : hcGranted ? 'Sync Health Connect' : 'Propojit Health Connect'}
+              </button>
+            )}
             <button type="button" className="btn btn-sm" onClick={onOpenFitnessImport}>
               <FileUp size={14} /> Import (Fit / TCX / GPX)
             </button>
