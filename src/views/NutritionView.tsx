@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Pencil, Plus, Star, Trash2, Utensils } from 'lucide-react';
+import { Camera, Pencil, Plus, Star, Trash2, Utensils } from 'lucide-react';
 import { ModalDialog } from '../components/ModalDialog';
 import { analyzeMealText } from '../lib/aiClient';
 import { parseCzechMealText } from '../lib/czechNutrition';
@@ -18,6 +18,7 @@ interface NutritionViewProps {
   onAddFavorite: (fav: Omit<FavoriteMeal, 'id' | 'usageCount' | 'createdAt' | 'updatedAt'>) => void;
   onLogFavorite: (fav: FavoriteMeal, slot: MealSlot) => void;
   onDeleteFavorite: (id: string) => void;
+  onOpenPhotoMeal: (slot: MealSlot) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -34,6 +35,7 @@ export function NutritionView({
   onAddFavorite,
   onLogFavorite,
   onDeleteFavorite,
+  onOpenPhotoMeal,
   onNotify,
 }: NutritionViewProps) {
   const [text, setText] = useState('');
@@ -189,9 +191,14 @@ export function NutritionView({
               </p>
             </div>
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowManual((v) => !v)}>
-            {showManual ? 'Zpět na chytrý zápis' : 'Zadat ručně'}
-          </button>
+          <div className="btn-row">
+            <button type="button" className="btn btn-sm" onClick={() => onOpenPhotoMeal(slot)}>
+              <Camera size={15} /> Vyfotit jídlo
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowManual((v) => !v)}>
+              {showManual ? 'Zpět na chytrý zápis' : 'Zadat ručně'}
+            </button>
+          </div>
         </div>
 
         <div className="segmented" role="group" aria-label="Vybrat část dne">
@@ -352,11 +359,16 @@ export function NutritionView({
                 <div className="list-clean">
                   {items.map((m) => (
                     <div className="list-row" key={m.id}>
-                      <div className="list-row-main">
-                        <span className="list-row-title">{m.title}</span>
-                        <span className="list-row-meta mono">
-                          {m.kcal} kcal · B {m.proteinG} g · S {m.carbsG} g · T {m.fatG} g
-                        </span>
+                      <div className="meal-row-left">
+                        {m.photoThumb && (
+                          <img src={m.photoThumb} alt={m.title} className="meal-thumb" />
+                        )}
+                        <div className="list-row-main">
+                          <span className="list-row-title">{m.title}</span>
+                          <span className="list-row-meta mono">
+                            {m.kcal} kcal · B {m.proteinG} g · S {m.carbsG} g · T {m.fatG} g
+                          </span>
+                        </div>
                       </div>
                       <div className="btn-row" style={{ gap: '0.15rem' }}>
                         <button

@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   Activity,
+  Camera,
   Check,
   Coffee,
   Droplets,
@@ -46,6 +47,7 @@ interface TodayViewProps {
   onSaveWeight: (weightKg: number) => void;
   onSaveInsight: (insight: AiInsight) => void;
   onNavigate: (tab: NavTab, workoutMode?: WorkoutType) => void;
+  onOpenPhotoMeal: (slot: MealSlot) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -65,6 +67,7 @@ export function TodayView({
   onSaveWeight,
   onSaveInsight,
   onNavigate,
+  onOpenPhotoMeal,
   onNotify,
 }: TodayViewProps) {
   const [mealText, setMealText] = useState('');
@@ -228,9 +231,18 @@ export function TodayView({
                   </p>
                 </div>
               </div>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('nutrition')}>
-                Celý jídelníček
-              </button>
+              <div className="btn-row">
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => onOpenPhotoMeal(mealSlot)}
+                >
+                  <Camera size={15} /> Fotka
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('nutrition')}>
+                  Celý jídelníček
+                </button>
+              </div>
             </div>
 
             <form className="quick-meal-form" onSubmit={(e) => void handleQuickMealSubmit(e)}>

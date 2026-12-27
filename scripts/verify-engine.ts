@@ -4,7 +4,14 @@ import {
   generateLocalDailyCoach,
   parseCzechMealText,
 } from '../src/lib/czechNutrition';
-import { createDefaultProfile, createEmptyDailyLog } from '../src/lib/storage';
+import {
+  applyFitnessImport,
+  parseFitnessFiles,
+  parseGoogleFitCsv,
+  parseGpxActivity,
+  parseTcxActivity,
+} from '../src/lib/fitnessImport';
+import { createDefaultProfile, createEmptyDailyLog, createInitialState } from '../src/lib/storage';
 
 function assert(cond: unknown, msg: string) {
   if (!cond) throw new Error(`ASSERTION FAILED: ${msg}`);
@@ -108,5 +115,68 @@ const coach = generateLocalDailyCoach({
 console.log('Coach score:', coach.balanceScore, 'highlights:', coach.highlights, 'suggestions:', coach.suggestions);
 assert(coach.highlights.some((h) => h.includes('Hokej')), 'Coach should mention Hokej');
 assert(coach.suggestions.some((s) => s.includes('17:30')), 'Coach should mention late caffeine cutoff');
+
+// 7. Google Fit Takeout CSV (Czech + English)
+const csCsv = `\uFEFFDatum;Počet kroků;Průměrná hmotnost (kg);Doba spánku (ms)\n27.12.2026;10450;80,7;27000000\n26.12.2026;8200;81,1;25200000`;
+const parsedCs = parseGoogleFitCsv(csCsv);
+assert(parsedCs.dayPatches.length === 2, `Expected 2 CS CSV rows, got ${parsedCs.dayPatches.length}`);
+assert(parsedCs.dayPatches[0].steps === 10450 && parsedCs.dayPatches[0].weightKg === 80.7 && parsedCs.dayPatches[0].sleepHours === 7.5, 'CS CSV row 0 mismatch');
+
+const enCsv = `Date,Step count,Average weight (kg)\n2026-12-25,9100,81.0\n`;
+const parsedEn = parseGoogleFitCsv(enCsv);
+assert(parsedEn.dayPatches.length === 1 && parsedEn.dayPatches[0].steps === 9100 && parsedEn.dayPatches[0].weightKg === 81.0, 'EN CSV mismatch');
+
+// 8. TCX Activities (Running + Hockey)
+const tcxXml = `
+<TrainingCenterDatabase>
+  <Activities>
+    <Activity Sport="Running">
+      <Id>2026-12-24T08:00:00Z</Id>
+      <Lap StartTime="2026-12-24T08:00:00Z">
+        <TotalTimeSeconds>2100</TotalTimeSeconds>
+        <DistanceMeters>6200</DistanceMeters>
+        <Calories>410</Calories>
+      </Lap>
+    </Activity>
+    <Activity Sport="Hockey">
+      <Id>2026-12-26T18:00:00Z</Id>
+      <Lap StartTime="2026-12-26T18:00:00Z">
+        <TotalTimeSeconds>4500</TotalTimeSeconds>
+        <Calories>780</Calories>
+      </Lap>
+    </Activity>
+  </Activities>
+</TrainingCenterDatabase>`;
+const tcxWorkouts = parseTcxActivity(tcxXml, 'fit.tcx');
+assert(tcxWorkouts.length === 2, `Expected 2 TCX workouts, got ${tcxWorkouts.length}`);
+assert(tcxWorkouts[0].type === 'cardio' && tcxWorkouts[0].title === 'Běh' && tcxWorkouts[0].distanceKm === 6.2, 'TCX Running mismatch');
+assert(tcxWorkouts[1].type === 'sport' && tcxWorkouts[1].sportName === 'Hokej' && tcxWorkouts[1].durationMin === 75, 'TCX Hockey mismatch');
+
+// 9. GPX track (Haversine distance + duration)
+const gpxXml = `
+<gpx version="1.1">
+  <trk>
+    <name>Ranní běh</name>
+    <type>running</type>
+    <trkseg>
+      <trkpt lat="50.0755" lon="14.4378"><time>2026-12-27T07:00:00Z</time></trkpt>
+      <trkpt lat="50.0845" lon="14.4378"><time>2026-12-27T07:05:30Z</time></trkpt>
+      <trkpt lat="50.0935" lon="14.4378"><time>2026-12-27T07:11:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>`;
+const gpxWorkouts = parseGpxActivity(gpxXml, 'run.gpx');
+assert(gpxWorkouts.length === 1 && gpxWorkouts[0].distanceKm && gpxWorkouts[0].distanceKm > 1.8 && gpxWorkouts[0].distanceKm < 2.2, `GPX distance mismatch: ${gpxWorkouts[0]?.distanceKm}`);
+assert(gpxWorkouts[0].durationMin === 11, `Expected 11 min GPX duration, got ${gpxWorkouts[0].durationMin}`);
+
+// 10. Merge & deduplication
+const batch = parseFitnessFiles([
+  { name: 'Denní agregace.csv', content: csCsv },
+  { name: 'aktivity.tcx', content: tcxXml },
+]);
+const firstMerge = applyFitnessImport(createInitialState(), batch);
+assert(firstMerge.summary.stepsUpdated === 2 && firstMerge.summary.weightsUpdated === 2 && firstMerge.summary.workoutsAdded === 2, 'First import merge mismatch');
+const secondMerge = applyFitnessImport(firstMerge.nextState, batch);
+assert(secondMerge.summary.workoutsAdded === 0 && secondMerge.summary.workoutsSkipped === 2, 'Second import should skip duplicate workouts');
 
 console.log('ALL ENGINE CHECKS PASSED');

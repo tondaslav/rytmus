@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Activity, BookmarkPlus, Dumbbell, Plus, Trash2 } from 'lucide-react';
+import { Activity, BookmarkPlus, Dumbbell, FileUp, Plus, Trash2 } from 'lucide-react';
 import { estimateWorkoutKcal, getLastExercisePerformance } from '../lib/czechNutrition';
 import { formatCzechShortDate, getLastNDates } from '../lib/dates';
 import type {
@@ -21,6 +21,7 @@ interface MovementViewProps {
   onDeleteWorkout: (id: string) => void;
   onAddTemplate: (t: Omit<WorkoutTemplate, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onAddSportToProfile: (sport: string) => void;
+  onOpenFitnessImport: () => void;
   onNotify: (msg: string) => void;
 }
 
@@ -42,6 +43,7 @@ export function MovementView({
   onDeleteWorkout,
   onAddTemplate,
   onAddSportToProfile,
+  onOpenFitnessImport,
   onNotify,
 }: MovementViewProps) {
   const [mode, setMode] = useState<WorkoutType>(initialMode);
@@ -644,19 +646,24 @@ export function MovementView({
       <section className="card">
         <div className="card-head" style={{ flexWrap: 'wrap' }}>
           <h2>Historie aktivit</h2>
-          <select
-            aria-label="Filtrovat typ pohybu"
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value as 'all' | WorkoutType)}
-            style={{ width: 'auto', minHeight: '38px', fontSize: '0.84rem' }}
-          >
-            <option value="all">Všechny aktivity</option>
-            {MODES.map((m) => (
-              <option key={m} value={m}>
-                {WORKOUT_TYPE_LABELS[m]}
-              </option>
-            ))}
-          </select>
+          <div className="btn-row">
+            <button type="button" className="btn btn-sm" onClick={onOpenFitnessImport}>
+              <FileUp size={14} /> Import (Fit / TCX / GPX)
+            </button>
+            <select
+              aria-label="Filtrovat typ pohybu"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value as 'all' | WorkoutType)}
+              style={{ width: 'auto', minHeight: '38px', fontSize: '0.84rem' }}
+            >
+              <option value="all">Všechny aktivity</option>
+              {MODES.map((m) => (
+                <option key={m} value={m}>
+                  {WORKOUT_TYPE_LABELS[m]}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {historyList.length === 0 ? (

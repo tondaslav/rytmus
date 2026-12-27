@@ -160,6 +160,107 @@ export async function analyzeMealText(text: string, slot: MealSlot): Promise<Par
   }
 }
 
+export interface PhotoMealResponse {
+  ok: boolean;
+  needsKey?: boolean;
+  result?: ParsedMealResult;
+  error?: string;
+}
+
+export async function analyzeMealPhoto(
+  base64Data: string,
+  mimeType: string,
+  slot: MealSlot,
+  userHint?: string
+): Promise<PhotoMealResponse> {
+  const { key } = getSavedGeminiKey();
+  if (!key) {
+    return { ok: false, needsKey: true };
+  }
+
+  try {
+    const { GoogleGenAI } = await import('@google/genai');
+    const ai = new GoogleGenAI({ apiKey: key });
+    const promptText = userHint?.trim()
+      ? `Část dne: ${slot}. Poznámka uživatele: ${userHint.trim()}. Rozpoznej jídlo na fotce a odhadni gramáže, kcal a makra.`
+      : `Část dne: ${slot}. Rozpoznej jídlo na fotce a odhadni gramáže, kcal a makra.`;
+
+    const interaction = await ai.interactions.create({
+      model: 'gemini-helium',
+      store: false,
+      system_instruction:
+        'Jsi přesný český nutriční asistent. Podívej se na fotku jídla a rozlož ji na jednotlivé viditelné složky s realistickými gramážemi, kaloriemi a makroživinami pro běžnou českou porci. Pokud uživatel přidal poznámku, zohledni ji. Odpověz výhradně platným JSON podle zadaného schématu.',
+      input: [
+        { type: 'text', text: promptText },
+        { type: 'image', data: base64Data, mime_type: mimeType },
+      ],
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: MEAL_RESPONSE_SCHEMA,
+      },
+    });
+
+    const rawJson = interaction.output_text;
+    if (!rawJson) {
+      throw new Error('Prázdná odpověď AI');
+    }
+    const parsed = JSON.parse(rawJson) as {
+      title?: string;
+      note?: string;
+      items?: Array<Record<string, unknown>>;
+    };
+
+    const items = (parsed.items ?? []).slice(0, 12).map((it) => ({
+      name: String(it.name ?? 'Položka').slice(0, 80),
+      portion: String(it.portion ?? '1 porce').slice(0, 50),
+      grams: Math.round(clampNum(it.grams, 1, 3000, 100)),
+      kcal: Math.round(clampNum(it.kcal, 0, 4000, 0)),
+      proteinG: Math.round(clampNum(it.proteinG, 0, 300, 0) * 10) / 10,
+      carbsG: Math.round(clampNum(it.carbsG, 0, 500, 0) * 10) / 10,
+      fatG: Math.round(clampNum(it.fatG, 0, 300, 0) * 10) / 10,
+      fiberG: Math.round(clampNum(it.fiberG, 0, 100, 0) * 10) / 10,
+      matched: true,
+    }));
+
+    if (items.length === 0) {
+      throw new Error('Na fotce se nepodařilo rozpoznat žádné jídlo.');
+    }
+
+    const totals = items.reduce(
+      (acc, i) => ({
+        kcal: acc.kcal + i.kcal,
+        p: acc.p + i.proteinG,
+        c: acc.c + i.carbsG,
+        f: acc.f + i.fatG,
+        fi: acc.fi + i.fiberG,
+      }),
+      { kcal: 0, p: 0, c: 0, f: 0, fi: 0 }
+    );
+
+    return {
+      ok: true,
+      result: {
+        title: String(parsed.title ?? 'Jídlo z fotky').slice(0, 100),
+        kcal: Math.round(totals.kcal),
+        proteinG: Math.round(totals.p),
+        carbsG: Math.round(totals.c),
+        fatG: Math.round(totals.f),
+        fiberG: Math.round(totals.fi),
+        items,
+        unmatchedCount: 0,
+        engine: 'gemini',
+        note: parsed.note ? String(parsed.note).slice(0, 220) : undefined,
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: `Fotku se nepodařilo analyzovat (${err instanceof Error ? err.message : 'chyba'}). Zkontroluj API klíč nebo zkus dopsat jídlo ručně.`,
+    };
+  }
+}
+
 export async function generateDailyCoachInsight(ctx: CoachContext): Promise<AiInsight> {
   const { key } = getSavedGeminiKey();
   if (!key) {

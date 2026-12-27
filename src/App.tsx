@@ -8,11 +8,14 @@ import {
   Settings,
   Utensils,
 } from 'lucide-react';
+import { FitnessImportModal } from './components/FitnessImportModal';
+import { PhotoMealModal } from './components/PhotoMealModal';
 import {
   formatCzechFullDate,
   getTodayIso,
   isTodayIso,
   shiftIsoDate,
+  suggestMealSlotNow,
 } from './lib/dates';
 import { loadGistConfig, saveGistConfig, syncWithGitHubGist } from './lib/gistSync';
 import {
@@ -118,8 +121,16 @@ export function App() {
   const [gistConfig, setGistConfig] = useState<GistSyncConfig | null>(() => loadGistConfig());
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
+  const [photoModalSlot, setPhotoModalSlot] = useState<MealSlot>(suggestMealSlotNow);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const autoSyncTimer = useRef<number | null>(null);
   const latestStateRef = useRef<AppState | null>(null);
+
+  const openPhotoMeal = useCallback((slot: MealSlot) => {
+    setPhotoModalSlot(slot);
+    setPhotoModalOpen(true);
+  }, []);
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
@@ -613,6 +624,7 @@ export function App() {
             }}
             onSaveInsight={saveInsight}
             onNavigate={handleNavigate}
+            onOpenPhotoMeal={openPhotoMeal}
             onNotify={notify}
           />
         )}
@@ -629,6 +641,7 @@ export function App() {
             onAddFavorite={addFavorite}
             onLogFavorite={logFavorite}
             onDeleteFavorite={deleteFavorite}
+            onOpenPhotoMeal={openPhotoMeal}
             onNotify={notify}
           />
         )}
@@ -649,6 +662,7 @@ export function App() {
                 updateProfile({ favoriteSports: [...state.profile.favoriteSports, sport] });
               }
             }}
+            onOpenFitnessImport={() => setImportModalOpen(true)}
             onNotify={notify}
           />
         )}
@@ -683,6 +697,7 @@ export function App() {
             onConnectGist={handleConnectGist}
             onSyncGistNow={() => runSync(undefined, false)}
             onDisconnectGist={handleDisconnectGist}
+            onOpenFitnessImport={() => setImportModalOpen(true)}
             onLoadDemo={() => {
               commitState((prev) => generateDemo14Days(prev));
               notify('Načteno 14 dní ukázkových dat.');
@@ -698,6 +713,26 @@ export function App() {
           />
         )}
       </main>
+
+      <PhotoMealModal
+        open={photoModalOpen}
+        onClose={() => setPhotoModalOpen(false)}
+        date={date}
+        defaultSlot={photoModalSlot}
+        onSaveMeal={addMeal}
+        onSaveFavorite={addFavorite}
+        onNotify={notify}
+      />
+
+      <FitnessImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        state={state}
+        onApplyImport={(nextState, summaryMsg) => {
+          commitState(() => nextState);
+          notify(summaryMsg);
+        }}
+      />
 
       <nav className="bottom-nav" aria-label="Spodní navigace">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (

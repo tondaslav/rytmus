@@ -84,6 +84,7 @@ export interface MealEntry {
   fatG: number;
   fiberG?: number;
   items?: ParsedFoodItem[];
+  photoThumb?: string;
   source: 'gemini' | 'czech-db' | 'favorite' | 'manual';
   createdAt: string;
   updatedAt: string;

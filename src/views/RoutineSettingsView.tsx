@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUp,
   Download,
+  FileUp,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -41,6 +42,7 @@ interface RoutineSettingsViewProps {
   onConnectGist: (token: string) => Promise<void>;
   onSyncGistNow: () => Promise<void>;
   onDisconnectGist: () => void;
+  onOpenFitnessImport: () => void;
   onLoadDemo: () => void;
   onResetAll: () => void;
   onNotify: (msg: string) => void;
@@ -71,6 +73,7 @@ export function RoutineSettingsView({
   onConnectGist,
   onSyncGistNow,
   onDisconnectGist,
+  onOpenFitnessImport,
   onLoadDemo,
   onResetAll,
   onNotify,
@@ -567,8 +570,14 @@ export function RoutineSettingsView({
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
             <Upload size={16} /> Obnovit ze souboru
           </button>
+          <button type="button" className="btn" onClick={onOpenFitnessImport}>
+            <FileUp size={16} /> Import z Google Fit / hodinek
+          </button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void handleImportFile(e)} />
         </div>
+        <p className="muted" style={{ fontSize: '0.78rem' }}>
+          Google postupně vypíná staré webové Google Fit API ve prospěch Android Health Connectu, proto je nejstabilnější bezplatnou cestou import přes Google Takeout CSV nebo .tcx / .gpx z hodinek.
+        </p>
 
         <div className="divider" />
 
