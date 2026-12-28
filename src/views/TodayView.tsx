@@ -263,7 +263,7 @@ export function TodayView({
                 <div>
                   <h2 id="w-quickmeal">Rychlý zápis jídla</h2>
                   <p className="muted" style={{ fontSize: '0.8rem' }}>
-                    Napiš normálně česky — gramáž znát nemusíš (třeba „fakt málo“, „kousek“, „velká porce“).
+                    Napiš normálně česky: gramáž znát nemusíš (třeba „fakt málo“, „kousek“, „velká porce“).
                   </p>
                 </div>
               </div>
@@ -541,7 +541,7 @@ export function TodayView({
 
             {isAfterCaffeineCutoff && (
               <div className="notice amber" style={{ fontSize: '0.8rem' }}>
-                Je po {profile.caffeineCutoffHour}:00 — pokud chceš klidný spánek, další kávu raději vynech nebo zvol bezkofeinovou.
+                Je po {profile.caffeineCutoffHour}:00, pokud chceš klidný spánek, další kávu raději vynech nebo zvol bezkofeinovou.
               </div>
             )}
           </section>
@@ -692,7 +692,7 @@ export function TodayView({
                 <div>
                   <h2 id="w-habits">Denní návyky</h2>
                   <p className="muted" style={{ fontSize: '0.79rem' }}>
-                    Vlastní checklist — upravíš v sekci Můj režim
+                    Vlastní checklist: upravíš v sekci Můj režim
                   </p>
                 </div>
               </div>
@@ -916,7 +916,7 @@ export function TodayView({
               </div>
             ) : (
               <div className="empty-state">
-                Klikni na „Vygenerovat shrnutí dne“ — podívám se na stravu, tréninky, pitný režim, spánek i kofein dohromady.
+                Klikni na „Vygenerovat shrnutí dne“: podívám se na stravu, tréninky, pitný režim, spánek i kofein dohromady.
               </div>
             )}
           </section>

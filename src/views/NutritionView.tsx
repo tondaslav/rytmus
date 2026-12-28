@@ -210,7 +210,7 @@ export function NutritionView({
             <div>
               <h2 id="nut-quick-heading">Zapsat jídlo česky</h2>
               <p className="muted" style={{ fontSize: '0.8rem' }}>
-                Gramáž znát nemusíš — stačí „fakt málo“, „trochu“, „kousek“, „pár kostiček“ nebo „velká porce“.
+                Gramáž znát nemusíš: stačí „fakt málo“, „trochu“, „kousek“, „pár kostiček“ nebo „velká porce“.
               </p>
             </div>
           </div>
@@ -335,8 +335,11 @@ export function NutritionView({
               <div className="list-row" key={fav.id}>
                 <div className="list-row-main">
                   <span className="list-row-title">{fav.title}</span>
-                  <span className="list-row-meta mono">
-                    {fav.kcal} kcal · B {fav.proteinG} g · S {fav.carbsG} g · T {fav.fatG} g
+                  <span className="list-row-meta mono macro-meta">
+                    <span>{fav.kcal} kcal</span>
+                    <span>B {fav.proteinG} g</span>
+                    <span>S {fav.carbsG} g</span>
+                    <span>T {fav.fatG} g</span>
                   </span>
                 </div>
                 <div className="btn-row">
@@ -384,8 +387,11 @@ export function NutritionView({
                         )}
                         <div className="list-row-main">
                           <span className="list-row-title">{m.title}</span>
-                          <span className="list-row-meta mono">
-                            {m.kcal} kcal · B {m.proteinG} g · S {m.carbsG} g · T {m.fatG} g
+                          <span className="list-row-meta mono macro-meta">
+                            <span>{m.kcal} kcal</span>
+                            <span>B {m.proteinG} g</span>
+                            <span>S {m.carbsG} g</span>
+                            <span>T {m.fatG} g</span>
                           </span>
                         </div>
                       </div>

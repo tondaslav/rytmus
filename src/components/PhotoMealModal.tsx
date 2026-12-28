@@ -250,7 +250,7 @@ export function PhotoMealModal({
             <ImagePlus size={18} /> Vybrat z galerie
           </button>
           <p className="muted" style={{ fontSize: '0.82rem', gridColumn: '1 / -1', textAlign: 'center' }}>
-            Fotka se v telefonu automaticky zmenší — šetří data i místo a nikam se trvale neukládá.
+            Fotka se v telefonu automaticky zmenší, šetří data i místo a nikam se trvale neukládá.
           </p>
         </div>
       ) : (
@@ -348,7 +348,7 @@ export function PhotoMealModal({
             <>
               <div className="divider" />
               <div className="field">
-                <label htmlFor="photo-offline-text">Nebo bez klíče — dopiš, co je na fotce</label>
+                <label htmlFor="photo-offline-text">Nebo bez klíče: dopiš, co je na fotce</label>
                 <div style={{ display: 'flex', gap: '0.45rem' }}>
                   <input
                     id="photo-offline-text"

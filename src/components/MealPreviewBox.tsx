@@ -115,8 +115,11 @@ export function MealPreviewBox({
             </span>
           )}
         </div>
-        <span className="mono" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-          {parsed.kcal} kcal · B {parsed.proteinG} g · S {parsed.carbsG} g · T {parsed.fatG} g
+        <span className="mono macro-meta" style={{ fontSize: '0.84rem', fontWeight: 500 }}>
+          <span>{parsed.kcal} kcal</span>
+          <span>B {parsed.proteinG} g</span>
+          <span>S {parsed.carbsG} g</span>
+          <span>T {parsed.fatG} g</span>
         </span>
       </div>
 
@@ -131,7 +134,7 @@ export function MealPreviewBox({
             )}
           </span>
           <span className="mono muted" style={{ fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
-            {it.kcal} kcal · {Math.round(it.proteinG)} g B
+            {it.kcal} kcal, {Math.round(it.proteinG)} g B
           </span>
         </div>
       ))}
@@ -161,7 +164,7 @@ export function MealPreviewBox({
 
       {parsed.unmatchedCount > 0 && (
         <div className="preview-controls" style={{ paddingTop: '0.45rem', borderTop: '1px solid var(--border)' }}>
-          <span className="preview-controls-label">Neznámé v offline databázi — vyber rychlý odhad:</span>
+          <span className="preview-controls-label">Neznámé v offline databázi: vyber rychlý odhad</span>
           <div className="portion-chip-row">
             {FOOD_CATEGORY_PRESETS.map((preset) => {
               const active = customUnmatchedKcal === preset.kcal;

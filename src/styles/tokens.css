@@ -1,55 +1,89 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (dealt 1/3, warm morning paper + pharmacy green + moulded tactile controls) · modes: light+dark · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, original repeated identical white rounded cards with soft shadows; introduced Dose warm fibre paper, hairline ledger KPI strip, moulded tactile controls, and re-derived Night mode */
+
 :root {
-  /* Fonts */
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Typography — Dose (3 weights: 400, 500, 700) */
+  --font-display: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-outlier: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-outlier);
 
-  /* Raw light palette — Nordic Athletic Editorial */
-  --bg-light: #f6f5f0;
-  --surface-light: #ffffff;
-  --surface-alt-light: #efede5;
-  --surface-hover-light: #eae7dd;
-  --border-light: #e2dfd5;
-  --border-strong-light: #c9c4b6;
-  --text-light: #1a201d;
-  --text-muted-light: #59635d;
-  --text-subtle-light: #717b75;
+  /* Light palette — Dose warm morning paper & pharmacy green (zero pure #fff/#000) */
+  --bg-light: oklch(97.6% 0.011 88);
+  --surface-light: oklch(99.1% 0.006 88);
+  --surface-alt-light: oklch(95.4% 0.015 140);
+  --surface-hover-light: oklch(92.4% 0.022 150);
+  --border-light: oklch(86.5% 0.022 140);
+  --border-strong-light: oklch(72% 0.026 150);
+  --text-light: oklch(21% 0.025 170);
+  --text-muted-light: oklch(37% 0.022 168);
+  --text-subtle-light: oklch(46% 0.024 165);
 
-  --sage-light: #246446;
-  --sage-soft-light: #e6f1eb;
-  --sage-ink-light: #ffffff;
-  --terracotta-light: #be6031;
-  --terracotta-soft-light: #f9ece4;
-  --slate-light: #266489;
-  --slate-soft-light: #e6f0f6;
-  --amber-light: #9a6513;
-  --amber-soft-light: #faf1de;
-  --danger-light: #a63434;
-  --danger-soft-light: #fae9e9;
+  --sage-light: oklch(48% 0.13 160);
+  --sage-deep-light: oklch(40% 0.115 162);
+  --sage-soft-light: oklch(91% 0.048 160);
+  --sage-ink-light: oklch(98.8% 0.006 160);
+  --focus-light: oklch(45% 0.14 160);
 
-  /* Raw dark palette */
-  --bg-dark: #101412;
-  --surface-dark: #171c19;
-  --surface-alt-dark: #1f2622;
-  --surface-hover-dark: #27302b;
-  --border-dark: #2a332e;
-  --border-strong-dark: #3b4741;
-  --text-dark: #f0f2ee;
-  --text-muted-dark: #a2aca6;
-  --text-subtle-dark: #7d8982;
+  --terracotta-light: oklch(49% 0.13 42);
+  --terracotta-soft-light: oklch(93% 0.032 50);
+  --slate-light: oklch(45% 0.095 235);
+  --slate-soft-light: oklch(92% 0.028 232);
+  --amber-light: oklch(46% 0.105 72);
+  --amber-soft-light: oklch(94% 0.042 88);
+  --danger-light: oklch(46% 0.15 26);
+  --danger-soft-light: oklch(93% 0.035 25);
 
-  --sage-dark: #63c393;
-  --sage-soft-dark: #1b3127;
-  --sage-ink-dark: #0e1e16;
-  --terracotta-dark: #e69d73;
-  --terracotta-soft-dark: #312119;
-  --slate-dark: #6eb3d8;
-  --slate-soft-dark: #182934;
-  --amber-dark: #e4b566;
-  --amber-soft-dark: #2e2517;
-  --danger-dark: #e37d7d;
-  --danger-soft-dark: #331c1c;
+  --glint-light: oklch(99.6% 0.005 88);
+  --rim-light: oklch(81% 0.022 142);
+  --backdrop-light: oklch(18% 0.02 168 / 0.56);
+  --seg-shadow-light: 0 1px 2px oklch(24% 0.02 165 / 0.1);
+  --btn-shadow-light: inset 0 1px 0 oklch(99.6% 0.005 88), 0 0 0 1px oklch(83% 0.022 142), 0 2px 0 oklch(78% 0.024 142);
+  --btn-primary-shadow-light: inset 0 1px 0 oklch(62% 0.11 158 / 0.45), 0 0 0 1px oklch(40% 0.115 162), 0 2px 0 oklch(36% 0.11 162);
+  --dialog-shadow-light: 0 18px 42px -12px oklch(20% 0.025 168 / 0.24);
+  --scrollbar-thumb-light: oklch(72% 0.02 140);
+  --scrollbar-track-light: oklch(94% 0.012 88);
+  --grain-opacity-light: 0.028;
 
-  /* Fallback defaults (light) */
+  /* Re-derived Night palette (dark mode parity: +3–4% L steps, no shadows, chroma softened) */
+  --bg-dark: oklch(13.5% 0.012 170);
+  --surface-dark: oklch(17.5% 0.014 170);
+  --surface-alt-dark: oklch(20.5% 0.016 170);
+  --surface-hover-dark: oklch(24.5% 0.018 170);
+  --border-dark: oklch(29% 0.016 165);
+  --border-strong-dark: oklch(40% 0.02 165);
+  --text-dark: oklch(94.5% 0.01 160);
+  --text-muted-dark: oklch(79% 0.014 162);
+  --text-subtle-dark: oklch(68% 0.016 162);
+
+  --sage-dark: oklch(68% 0.11 160);
+  --sage-deep-dark: oklch(58% 0.105 162);
+  --sage-soft-dark: oklch(23% 0.045 162);
+  --sage-ink-dark: oklch(14% 0.02 165);
+  --focus-dark: oklch(70% 0.12 160);
+
+  --terracotta-dark: oklch(74% 0.11 45);
+  --terracotta-soft-dark: oklch(24% 0.042 42);
+  --slate-dark: oklch(73% 0.09 230);
+  --slate-soft-dark: oklch(22% 0.038 232);
+  --amber-dark: oklch(78% 0.105 80);
+  --amber-soft-dark: oklch(24% 0.038 78);
+  --danger-dark: oklch(72% 0.13 26);
+  --danger-soft-dark: oklch(24% 0.045 25);
+
+  --glint-dark: oklch(28% 0.016 170);
+  --rim-dark: oklch(34% 0.018 165);
+  --backdrop-dark: oklch(7% 0.01 170 / 0.78);
+  --seg-shadow-dark: inset 0 0 0 1px oklch(34% 0.018 165);
+  --btn-shadow-dark: inset 0 1px 0 oklch(30% 0.016 168), 0 0 0 1px oklch(34% 0.018 165);
+  --btn-primary-shadow-dark: inset 0 1px 0 oklch(80% 0.09 160 / 0.35), 0 0 0 1px oklch(56% 0.1 162);
+  --dialog-shadow-dark: none;
+  --scrollbar-thumb-dark: oklch(38% 0.018 165);
+  --scrollbar-track-dark: oklch(16% 0.012 170);
+  --grain-opacity-dark: 0;
+
+  /* Active semantic tokens (light default) */
   --bg: var(--bg-light);
   --surface: var(--surface-light);
   --surface-alt: var(--surface-alt-light);
@@ -61,8 +95,10 @@
   --text-subtle: var(--text-subtle-light);
 
   --accent: var(--sage-light);
+  --accent-deep: var(--sage-deep-light);
   --accent-soft: var(--sage-soft-light);
   --accent-ink: var(--sage-ink-light);
+  --focus: var(--focus-light);
   --activity: var(--terracotta-light);
   --activity-soft: var(--terracotta-soft-light);
   --water: var(--slate-light);
@@ -72,10 +108,31 @@
   --danger: var(--danger-light);
   --danger-soft: var(--danger-soft-light);
 
-  --scrollbar-thumb: #b5b0a2;
-  --scrollbar-track: #ece9e0;
-  --shadow-sm: 0 1px 2px rgba(20, 26, 23, 0.04), 0 4px 14px rgba(20, 26, 23, 0.04);
-  --shadow-md: 0 8px 28px rgba(20, 26, 23, 0.12);
+  --glint: var(--glint-light);
+  --rim: var(--rim-light);
+  --color-backdrop: var(--backdrop-light);
+  --shadow-seg: var(--seg-shadow-light);
+  --shadow-btn: var(--btn-shadow-light);
+  --shadow-btn-primary: var(--btn-primary-shadow-light);
+  --shadow-dialog: var(--dialog-shadow-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --grain-opacity: var(--grain-opacity-light);
+
+  /* Hallmark role aliases */
+  --color-paper: var(--bg);
+  --color-paper-2: var(--surface-alt);
+  --color-paper-3: var(--surface-hover);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-muted);
+  --color-muted: var(--text-subtle);
+  --color-rule: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus);
 
   @media (prefers-color-scheme: dark) {
     --bg: var(--bg-dark);
@@ -89,8 +146,10 @@
     --text-subtle: var(--text-subtle-dark);
 
     --accent: var(--sage-dark);
+    --accent-deep: var(--sage-deep-dark);
     --accent-soft: var(--sage-soft-dark);
     --accent-ink: var(--sage-ink-dark);
+    --focus: var(--focus-dark);
     --activity: var(--terracotta-dark);
     --activity-soft: var(--terracotta-soft-dark);
     --water: var(--slate-dark);
@@ -100,10 +159,16 @@
     --danger: var(--danger-dark);
     --danger-soft: var(--danger-soft-dark);
 
-    --scrollbar-thumb: #4b5650;
-    --scrollbar-track: #151a17;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.52);
+    --glint: var(--glint-dark);
+    --rim: var(--rim-dark);
+    --color-backdrop: var(--backdrop-dark);
+    --shadow-seg: var(--seg-shadow-dark);
+    --shadow-btn: var(--btn-shadow-dark);
+    --shadow-btn-primary: var(--btn-primary-shadow-dark);
+    --shadow-dialog: var(--dialog-shadow-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --grain-opacity: var(--grain-opacity-dark);
   }
 
   @supports (color: light-dark(white, black)) {
@@ -118,8 +183,10 @@
     --text-subtle: light-dark(var(--text-subtle-light), var(--text-subtle-dark));
 
     --accent: light-dark(var(--sage-light), var(--sage-dark));
+    --accent-deep: light-dark(var(--sage-deep-light), var(--sage-deep-dark));
     --accent-soft: light-dark(var(--sage-soft-light), var(--sage-soft-dark));
     --accent-ink: light-dark(var(--sage-ink-light), var(--sage-ink-dark));
+    --focus: light-dark(var(--focus-light), var(--focus-dark));
     --activity: light-dark(var(--terracotta-light), var(--terracotta-dark));
     --activity-soft: light-dark(var(--terracotta-soft-light), var(--terracotta-soft-dark));
     --water: light-dark(var(--slate-light), var(--slate-dark));
@@ -129,38 +196,57 @@
     --danger: light-dark(var(--danger-light), var(--danger-dark));
     --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
 
-    --scrollbar-thumb: light-dark(#b5b0a2, #4b5650);
-    --scrollbar-track: light-dark(#ece9e0, #151a17);
-    --shadow-sm: light-dark(
-      0 1px 2px rgba(20, 26, 23, 0.04),
-      0 4px 14px rgba(0, 0, 0, 0.28)
-    );
-    --shadow-md: light-dark(
-      0 10px 30px rgba(20, 26, 23, 0.14),
-      0 14px 36px rgba(0, 0, 0, 0.56)
-    );
+    --glint: light-dark(var(--glint-light), var(--glint-dark));
+    --rim: light-dark(var(--rim-light), var(--rim-dark));
+    --color-backdrop: light-dark(var(--backdrop-light), var(--backdrop-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
   }
 
-  /* Follow system preference by default; meta override maps cleanly back to color-scheme */
+  /* Follow system preference by default; meta override switches both palettes cleanly */
   color-scheme: light dark;
 
   &:has(> head > meta[name='color-scheme'][content='dark']) {
     color-scheme: dark;
+    --shadow-seg: var(--seg-shadow-dark);
+    --shadow-btn: var(--btn-shadow-dark);
+    --shadow-btn-primary: var(--btn-primary-shadow-dark);
+    --shadow-dialog: var(--dialog-shadow-dark);
+    --grain-opacity: var(--grain-opacity-dark);
   }
 
   &:has(> head > meta[name='color-scheme'][content='light']) {
     color-scheme: light;
+    --shadow-seg: var(--seg-shadow-light);
+    --shadow-btn: var(--btn-shadow-light);
+    --shadow-btn-primary: var(--btn-primary-shadow-light);
+    --shadow-dialog: var(--dialog-shadow-light);
+    --grain-opacity: var(--grain-opacity-light);
   }
 
   accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
-  /* Radii & Spacing */
+  /* Spacing & motion tokens */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+
+  /* Dose radii: 10px controls, 14px plates */
   --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
-  --rail-width: 236px;
+  --rail-width: 240px;
   --bottom-nav-height: 68px;
 }
 
@@ -175,5 +261,14 @@
   }
   html::-webkit-scrollbar-track {
     background: var(--scrollbar-track);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -169,7 +169,7 @@ export function MacroBalanceChart({
         <div>
           <h2>Energie a klidná zóna (±{profile.kcalBandPct}%)</h2>
           <p className="muted" style={{ fontSize: '0.82rem' }}>
-            Zelený pás je cílové rozmezí {formatNumberCs(bandMin)}–{formatNumberCs(bandMax)} kcal.
+            Zelený pás je cílové rozmezí {formatNumberCs(bandMin)} až {formatNumberCs(bandMax)} kcal.
           </p>
         </div>
         {avgKcal > 0 && <span className="tag num">Ø {formatNumberCs(avgKcal)} kcal</span>}

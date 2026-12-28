@@ -84,16 +84,16 @@ const TAB_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
 function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 192 192" aria-hidden="true">
-      <rect width="192" height="192" rx="44" fill="#2A6F4E" />
+      <rect width="192" height="192" rx="44" fill="var(--accent)" />
       <path
         d="M28 106h28l18-42 26 72 22-48 14 18h28"
         fill="none"
-        stroke="#F7F6F2"
+        stroke="var(--accent-ink)"
         strokeWidth="15"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="144" cy="54" r="10" fill="#E59A6E" />
+      <circle cx="144" cy="54" r="10" fill="var(--activity)" />
     </svg>
   );
 }
