@@ -15,6 +15,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import { MealPreviewBox, applyUnmatchedPreset, type UnmatchedOverride } from '../components/MealPreviewBox';
+import { TodayHero } from '../components/TodayHero';
 import { analyzeMealText, generateDailyCoachInsight, getSavedGeminiKey } from '../lib/aiClient';
 import { computeWeightSeries, parseCzechMealText, scaleParsedMeal } from '../lib/czechNutrition';
 import { formatNumberCs, getCurrentHourMinute, getLastNDates, suggestMealSlotNow } from '../lib/dates';
@@ -35,6 +36,13 @@ import { MEAL_SLOT_LABELS, WORKOUT_TYPE_LABELS } from '../lib/types';
 
 interface TodayViewProps {
   date: string;
+  dateLabel: string;
+  dateShort: string;
+  isToday: boolean;
+  onPrevDay: () => void;
+  onNextDay: () => void;
+  renderedDark: boolean;
+  onQuickToggleTheme: () => void;
   profile: UserProfile;
   todayLog: DailyLog;
   todayMeals: MealEntry[];
@@ -61,6 +69,13 @@ interface TodayViewProps {
 
 export function TodayView({
   date,
+  dateLabel,
+  dateShort,
+  isToday,
+  onPrevDay,
+  onNextDay,
+  renderedDark,
+  onQuickToggleTheme,
   profile,
   todayLog,
   todayMeals,
@@ -262,7 +277,7 @@ export function TodayView({
                 </span>
                 <div>
                   <h2 id="w-quickmeal">Rychlý zápis jídla</h2>
-                  <p className="muted" style={{ fontSize: '0.8rem' }}>
+                  <p className="muted meta-copy">
                     Napiš normálně česky: gramáž znát nemusíš (třeba „fakt málo“, „kousek“, „velká porce“).
                   </p>
                 </div>
@@ -345,7 +360,7 @@ export function TodayView({
                   >
                     <Plus size={13} />
                     <span>{fav.title}</span>
-                    <span className="subtle mono" style={{ fontSize: '0.75rem' }}>
+                    <span className="subtle mono meta-copy">
                       {fav.kcal}
                     </span>
                   </button>
@@ -357,7 +372,7 @@ export function TodayView({
 
       case 'nutrition':
         return (
-          <section className="card" key="nutrition" aria-labelledby="w-nutrition">
+          <section id="w-nutrition-card" className="card" key="nutrition" aria-labelledby="w-nutrition">
             <div className="card-head">
               <div className="card-head-title">
                 <span className="card-icon">
@@ -365,7 +380,7 @@ export function TodayView({
                 </span>
                 <div>
                   <h2 id="w-nutrition">Strava a klidná zóna</h2>
-                  <p className="muted" style={{ fontSize: '0.79rem' }}>
+                  <p className="muted meta-copy">
                     Pásmo {formatNumberCs(bandMin)}–{formatNumberCs(bandMax)} kcal (±{profile.kcalBandPct} %)
                   </p>
                 </div>
@@ -375,11 +390,11 @@ export function TodayView({
               </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.5rem' }}>
-              <span className="kpi-value" style={{ fontSize: '1.6rem' }}>
-                {formatNumberCs(kcal)} <span style={{ fontSize: '0.9rem', fontWeight: 500 }} className="muted">kcal</span>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px' }}>
+              <span className="kpi-value">
+                {formatNumberCs(kcal)} <span className="muted meta-copy" style={{ fontWeight: 500 }}>kcal</span>
               </span>
-              <span className="muted mono" style={{ fontSize: '0.82rem' }}>
+              <span className="muted mono meta-copy">
                 cíl {formatNumberCs(effectiveTarget)} kcal
               </span>
             </div>
@@ -461,7 +476,7 @@ export function TodayView({
                 </span>
                 <div>
                   <h2 id="w-hydration">Pitný režim a kofein</h2>
-                  <p className="muted" style={{ fontSize: '0.79rem' }}>
+                  <p className="muted meta-copy">
                     Cíl {(profile.waterTargetMl / 1000).toFixed(1).replace('.', ',')} l vody
                   </p>
                 </div>
@@ -471,8 +486,8 @@ export function TodayView({
               </span>
             </div>
 
-            <div className="kpi-value" style={{ fontSize: '1.5rem' }}>
-              {(todayLog.waterMl / 1000).toFixed(2).replace('.', ',')} <span className="muted" style={{ fontSize: '0.9rem' }}>l</span>
+            <div className="kpi-value">
+              {(todayLog.waterMl / 1000).toFixed(2).replace('.', ',')} <span className="muted meta-copy">l</span>
             </div>
 
             <div className="progress-track">
@@ -508,14 +523,14 @@ export function TodayView({
 
             <div className="divider" />
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Coffee size={18} className="muted" />
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+                  <div style={{ fontWeight: 600 }}>
                     Káva / kofein: <span className="mono">{todayLog.caffeineCups}×</span>
                   </div>
-                  <div className="muted" style={{ fontSize: '0.76rem' }}>
+                  <div className="muted meta-copy">
                     {todayLog.lastCaffeineTime
                       ? `Naposledy v ${todayLog.lastCaffeineTime} (limit ${profile.caffeineCutoffHour}:00)`
                       : `Doporučený limit do ${profile.caffeineCutoffHour}:00`}
@@ -540,7 +555,7 @@ export function TodayView({
             </div>
 
             {isAfterCaffeineCutoff && (
-              <div className="notice amber" style={{ fontSize: '0.8rem' }}>
+              <div className="notice amber meta-copy">
                 Je po {profile.caffeineCutoffHour}:00, pokud chceš klidný spánek, další kávu raději vynech nebo zvol bezkofeinovou.
               </div>
             )}
@@ -557,7 +572,7 @@ export function TodayView({
                 </span>
                 <div>
                   <h2 id="w-movement">Pohyb a kroky</h2>
-                  <p className="muted" style={{ fontSize: '0.79rem' }}>
+                  <p className="muted meta-copy">
                     Posilovna, hokej, volejbal, běh i domácí protažení
                   </p>
                 </div>
@@ -567,8 +582,8 @@ export function TodayView({
 
             <div className="macro-row">
               <div className="macro-row-head">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600 }}>
-                  <Footprints size={15} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: 600 }}>
+                  <Footprints size={16} />
                   Kroky dnes
                 </span>
                 <span className="mono">
@@ -598,7 +613,7 @@ export function TodayView({
               >
                 +2 500
               </button>
-              <form onSubmit={handleStepsForm} style={{ display: 'flex', gap: '0.35rem', flex: 1, minWidth: '140px' }}>
+              <form onSubmit={handleStepsForm} style={{ display: 'flex', gap: '8px', flex: 1, minWidth: '140px' }}>
                 <label htmlFor="steps-custom" className="visually-hidden">
                   Přesný počet kroků
                 </label>
@@ -611,7 +626,7 @@ export function TodayView({
                   placeholder="Přesně…"
                   value={stepsInput}
                   onChange={(e) => setStepsInput(e.target.value)}
-                  style={{ minHeight: '38px', fontSize: '0.86rem', padding: '0.3rem 0.6rem' }}
+                  style={{ minHeight: '40px', padding: '4px 12px' }}
                 />
                 <button type="submit" className="btn btn-sm" disabled={!stepsInput}>
                   OK
@@ -622,7 +637,7 @@ export function TodayView({
             {todayWorkouts.length > 0 ? (
               <div className="list-clean">
                 {todayWorkouts.map((w) => (
-                  <div className="list-row" key={w.id} style={{ paddingBlock: '0.5rem' }}>
+                  <div className="list-row" key={w.id} style={{ paddingBlock: '8px' }}>
                     <div className="list-row-main">
                       <span className="list-row-title">{w.sportName || w.title}</span>
                       <span className="list-row-meta">
@@ -630,12 +645,12 @@ export function TodayView({
                         {w.distanceKm ? ` · ${String(w.distanceKm).replace('.', ',')} km` : ''}
                       </span>
                     </div>
-                    {w.estimatedKcal ? <span className="mono muted" style={{ fontSize: '0.8rem' }}>~{w.estimatedKcal} kcal</span> : null}
+                    {w.estimatedKcal ? <span className="mono muted meta-copy">~{w.estimatedKcal} kcal</span> : null}
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="muted" style={{ fontSize: '0.84rem' }}>
+              <p className="muted meta-copy">
                 Dnes zatím žádný zapsaný trénink.
               </p>
             )}
@@ -658,8 +673,8 @@ export function TodayView({
             {hcNative && (
               <>
                 <div className="divider" />
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <span className="muted" style={{ fontSize: '0.78rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                  <span className="muted meta-copy">
                     {hcGranted
                       ? hcLastSync
                         ? `Health Connect · ${new Date(hcLastSync).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}`
@@ -683,7 +698,7 @@ export function TodayView({
 
       case 'habits':
         return (
-          <section className="card" key="habits" aria-labelledby="w-habits">
+          <section id="w-habits-card" className="card" key="habits" aria-labelledby="w-habits">
             <div className="card-head">
               <div className="card-head-title">
                 <span className="card-icon">
@@ -691,7 +706,7 @@ export function TodayView({
                 </span>
                 <div>
                   <h2 id="w-habits">Denní návyky</h2>
-                  <p className="muted" style={{ fontSize: '0.79rem' }}>
+                  <p className="muted meta-copy">
                     Vlastní checklist: upravíš v sekci Můj režim
                   </p>
                 </div>
@@ -706,7 +721,7 @@ export function TodayView({
                 Žádné aktivní návyky. Přidej si vlastní v záložce Můj režim.
               </div>
             ) : (
-              <div className="stack" style={{ gap: '0.45rem' }}>
+              <div className="stack" style={{ gap: '8px' }}>
                 {activeHabits.map((h) => {
                   const done = todayLog.completedHabitIds.includes(h.id);
                   return (
@@ -723,7 +738,7 @@ export function TodayView({
                           onClick={(e) => e.stopPropagation()}
                           aria-label={h.label}
                         />
-                        <span className="habit-label" style={{ fontSize: '0.9rem', fontWeight: 500 }}>
+                        <span className="habit-label" style={{ fontWeight: 500 }}>
                           {h.label}
                         </span>
                       </div>
@@ -745,7 +760,7 @@ export function TodayView({
                 </span>
                 <div>
                   <h2 id="w-recovery">Spánek, energie a ranní váha</h2>
-                  <p className="muted" style={{ fontSize: '0.79rem' }}>
+                  <p className="muted meta-copy">
                     Subjektivní pocit + váha vyhlazená 7denním průměrem
                   </p>
                 </div>
@@ -778,7 +793,7 @@ export function TodayView({
               </div>
 
               <div className="field">
-                <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>Kvalita spánku</span>
+                <span className="meta-copy" style={{ fontWeight: 600 }}>Kvalita spánku</span>
                 <div className="rating-group" role="group" aria-label="Kvalita spánku 1 až 5">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
@@ -795,7 +810,7 @@ export function TodayView({
               </div>
 
               <div className="field">
-                <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>Energie</span>
+                <span className="meta-copy" style={{ fontWeight: 600 }}>Energie</span>
                 <div className="rating-group" role="group" aria-label="Energie 1 až 5">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
@@ -812,7 +827,7 @@ export function TodayView({
               </div>
 
               <div className="field">
-                <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>Nálada</span>
+                <span className="meta-copy" style={{ fontWeight: 600 }}>Nálada</span>
                 <div className="rating-group" role="group" aria-label="Nálada 1 až 5">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
@@ -834,7 +849,7 @@ export function TodayView({
                 <label htmlFor="rec-weight">
                   Ranní váha (kg) {todayMetric ? `· dnes ${formatNumberCs(todayMetric.weightKg, 1)} kg` : ''}
                 </label>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
                   <input
                     id="rec-weight"
                     type="number"
@@ -876,7 +891,7 @@ export function TodayView({
                 </span>
                 <div>
                   <h2 id="w-coach">Denní trenér</h2>
-                  <p className="muted" style={{ fontSize: '0.79rem' }}>
+                  <p className="muted meta-copy">
                     Praktické shrnutí bez výčitek podle tvého reálného dne
                   </p>
                 </div>
@@ -888,14 +903,14 @@ export function TodayView({
             </div>
 
             {insight ? (
-              <div className="stack" style={{ gap: '0.75rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <p style={{ fontWeight: 600, fontSize: '0.96rem' }}>{insight.summary}</p>
+              <div className="stack" style={{ gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                  <p style={{ fontWeight: 600 }}>{insight.summary}</p>
                   <span className="tag accent num">Rovnováha {insight.balanceScore}/100</span>
                 </div>
                 {insight.highlights.length > 0 && (
                   <div>
-                    <div className="kpi-label" style={{ marginBlockEnd: '0.3rem' }}>Co se daří</div>
+                    <div className="kpi-label" style={{ marginBlockEnd: '4px' }}>Co se daří</div>
                     <ul className="coach-list">
                       {insight.highlights.map((h, i) => (
                         <li key={i}>{h}</li>
@@ -905,7 +920,7 @@ export function TodayView({
                 )}
                 {insight.suggestions.length > 0 && (
                   <div>
-                    <div className="kpi-label" style={{ marginBlockEnd: '0.3rem' }}>Malý tip do zbytku dne</div>
+                    <div className="kpi-label" style={{ marginBlockEnd: '4px' }}>Malý tip do zbytku dne</div>
                     <ul className="coach-list">
                       {insight.suggestions.map((s, i) => (
                         <li key={i}>{s}</li>
@@ -928,35 +943,39 @@ export function TodayView({
   }
 
   return (
-    <div className="stack">
-      <div className="kpi-strip">
-        <div className="kpi-tile">
-          <span className="kpi-label">Energie</span>
-          <span className="kpi-value">{formatNumberCs(kcal)}</span>
-          <span className="kpi-meta">cíl {formatNumberCs(effectiveTarget)} kcal</span>
-        </div>
-        <div className="kpi-tile">
-          <span className="kpi-label">Bílkoviny</span>
-          <span className="kpi-value">{proteinG} g</span>
-          <span className="kpi-meta">cíl {profile.proteinTargetG} g</span>
-        </div>
-        <div className="kpi-tile">
-          <span className="kpi-label">Pohyb / kroky</span>
-          <span className="kpi-value">{workoutMin > 0 ? `${workoutMin} min` : formatNumberCs(todayLog.steps)}</span>
-          <span className="kpi-meta">
-            {workoutMin > 0 ? `${formatNumberCs(todayLog.steps)} kroků` : `cíl ${formatNumberCs(profile.stepsTarget)}`}
-          </span>
-        </div>
-        <div className="kpi-tile">
-          <span className="kpi-label">Návyky</span>
-          <span className="kpi-value">
-            {doneHabits}/{activeHabits.length}
-          </span>
-          <span className="kpi-meta">
-            {(todayLog.waterMl / 1000).toFixed(1).replace('.', ',')} l vody
-          </span>
-        </div>
-      </div>
+    <div className="today-shell">
+      <TodayHero
+        dateLabel={dateLabel}
+        dateShort={dateShort}
+        isToday={isToday}
+        onPrevDay={onPrevDay}
+        onNextDay={onNextDay}
+        renderedDark={renderedDark}
+        onQuickToggleTheme={onQuickToggleTheme}
+        kcal={kcal}
+        effectiveTarget={effectiveTarget}
+        bandMin={bandMin}
+        bandMax={bandMax}
+        sportBonus={sportBonus}
+        inZone={inZone}
+        proteinG={proteinG}
+        proteinTargetG={profile.proteinTargetG}
+        workoutMin={workoutMin}
+        steps={todayLog.steps}
+        stepsTarget={profile.stepsTarget}
+        waterMl={todayLog.waterMl}
+        waterTargetMl={profile.waterTargetMl}
+        caffeineCups={todayLog.caffeineCups}
+        doneHabits={doneHabits}
+        totalHabits={activeHabits.length}
+        onAddWater250={() => onUpdateLog({ waterMl: todayLog.waterMl + 250 })}
+        onJumpToHabits={() => {
+          document.getElementById('w-habits-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+        onJumpToNutrition={() => {
+          document.getElementById('w-nutrition-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
 
       <div className="today-grid">{profile.visibleWidgets.map((wId) => renderWidget(wId))}</div>
     </div>

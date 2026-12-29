@@ -1,91 +1,157 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (dealt 1/3, warm morning paper + pharmacy green + moulded tactile controls) · modes: light+dark · redesign: full · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, original repeated identical white rounded cards with soft shadows; introduced Dose warm fibre paper, hairline ledger KPI strip, moulded tactile controls, and re-derived Night mode */
+/* Rytmus · Reel Ambient Glass Redesign (6-step craft: visual hierarchy, 8pt grid, 4-step type scale, full-bleed hero, layered glass, ambient light) */
 
 :root {
-  /* Typography — Dose (3 weights: 400, 500, 700) */
-  --font-display: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Typography — Plus Jakarta Sans + DM Mono */
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-outlier: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-sans: var(--font-body);
   --font-mono: var(--font-outlier);
 
-  /* Light palette — Dose warm morning paper & pharmacy green (zero pure #fff/#000) */
-  --bg-light: oklch(97.6% 0.011 88);
-  --surface-light: oklch(99.1% 0.006 88);
-  --surface-alt-light: oklch(95.4% 0.015 140);
-  --surface-hover-light: oklch(92.4% 0.022 150);
-  --border-light: oklch(86.5% 0.022 140);
-  --border-strong-light: oklch(72% 0.026 150);
-  --text-light: oklch(21% 0.025 170);
-  --text-muted-light: oklch(37% 0.022 168);
-  --text-subtle-light: oklch(46% 0.024 165);
+  /* Strict 4-step type scale (+ hero primary figure) */
+  --text-hero: clamp(3.5rem, 13vw, 4.5rem); /* 56–72px — the ONE primary number */
+  --text-endpoint: 1.75rem;                 /* 28px — primary route endpoints & page titles */
+  --text-title: 1.25rem;                    /* 20px — card section headings */
+  --text-body: 1rem;                        /* 16px — body, values, inputs, controls */
+  --text-meta: 0.875rem;                    /* 14px — labels, pills, chips, secondary meta */
 
-  --sage-light: oklch(48% 0.13 160);
-  --sage-deep-light: oklch(40% 0.115 162);
-  --sage-soft-light: oklch(91% 0.048 160);
-  --sage-ink-light: oklch(98.8% 0.006 160);
-  --focus-light: oklch(45% 0.14 160);
+  /* Light Palette — Daylight Horizon */
+  --bg-light: #edf3f9;
+  --sky-zenith-light: #b7d4f2;
+  --sky-mid-light: #d8e8f8;
+  --sky-fade-light: #edf3f9;
+  --horizon-dome-top-light: #d6e7f7;
+  --horizon-dome-bottom-light: #edf3f9;
+  --horizon-rim-light: rgba(255, 255, 255, 0.92);
+  --horizon-glow-light: rgba(56, 189, 248, 0.24);
+  --ambient-orb-1-light: rgba(125, 190, 246, 0.34);
+  --ambient-orb-2-light: rgba(16, 185, 129, 0.16);
+  --ambient-orb-3-light: rgba(251, 146, 60, 0.12);
 
-  --terracotta-light: oklch(49% 0.13 42);
-  --terracotta-soft-light: oklch(93% 0.032 50);
-  --slate-light: oklch(45% 0.095 235);
-  --slate-soft-light: oklch(92% 0.028 232);
-  --amber-light: oklch(46% 0.105 72);
-  --amber-soft-light: oklch(94% 0.042 88);
-  --danger-light: oklch(46% 0.15 26);
-  --danger-soft-light: oklch(93% 0.035 25);
+  --glass-bg-light: rgba(255, 255, 255, 0.76);
+  --glass-bg-strong-light: rgba(255, 255, 255, 0.88);
+  --glass-bg-soft-light: rgba(255, 255, 255, 0.56);
+  --glass-border-light: rgba(255, 255, 255, 0.82);
+  --glass-edge-light: rgba(15, 35, 65, 0.09);
+  --glass-highlight-light: rgba(255, 255, 255, 0.96);
+  --glass-shadow-light: 0 18px 44px -16px rgba(15, 35, 65, 0.16), 0 2px 6px rgba(15, 35, 65, 0.05);
 
-  --glint-light: oklch(99.6% 0.005 88);
-  --rim-light: oklch(81% 0.022 142);
-  --backdrop-light: oklch(18% 0.02 168 / 0.56);
-  --seg-shadow-light: 0 1px 2px oklch(24% 0.02 165 / 0.1);
-  --btn-shadow-light: inset 0 1px 0 oklch(99.6% 0.005 88), 0 0 0 1px oklch(83% 0.022 142), 0 2px 0 oklch(78% 0.024 142);
-  --btn-primary-shadow-light: inset 0 1px 0 oklch(62% 0.11 158 / 0.45), 0 0 0 1px oklch(40% 0.115 162), 0 2px 0 oklch(36% 0.11 162);
-  --dialog-shadow-light: 0 18px 42px -12px oklch(20% 0.025 168 / 0.24);
-  --scrollbar-thumb-light: oklch(72% 0.02 140);
-  --scrollbar-track-light: oklch(94% 0.012 88);
-  --grain-opacity-light: 0.028;
+  --surface-light: rgba(255, 255, 255, 0.78);
+  --surface-solid-light: #ffffff;
+  --surface-alt-light: rgba(232, 241, 250, 0.72);
+  --surface-hover-light: rgba(219, 232, 246, 0.88);
+  --border-light: rgba(15, 35, 65, 0.11);
+  --border-strong-light: rgba(15, 35, 65, 0.22);
 
-  /* Re-derived Night palette (dark mode parity: +3–4% L steps, no shadows, chroma softened) */
-  --bg-dark: oklch(13.5% 0.012 170);
-  --surface-dark: oklch(17.5% 0.014 170);
-  --surface-alt-dark: oklch(20.5% 0.016 170);
-  --surface-hover-dark: oklch(24.5% 0.018 170);
-  --border-dark: oklch(29% 0.016 165);
-  --border-strong-dark: oklch(40% 0.02 165);
-  --text-dark: oklch(94.5% 0.01 160);
-  --text-muted-dark: oklch(79% 0.014 162);
-  --text-subtle-dark: oklch(68% 0.016 162);
+  --text-light: #0c1726;
+  --text-muted-light: #3d5168;
+  --text-subtle-light: #51667d;
 
-  --sage-dark: oklch(68% 0.11 160);
-  --sage-deep-dark: oklch(58% 0.105 162);
-  --sage-soft-dark: oklch(23% 0.045 162);
-  --sage-ink-dark: oklch(14% 0.02 165);
-  --focus-dark: oklch(70% 0.12 160);
+  --sage-light: #0e865c;
+  --sage-deep-light: #0a6c49;
+  --sage-soft-light: rgba(14, 134, 92, 0.13);
+  --sage-ink-light: #f8fffc;
+  --focus-light: #0e865c;
 
-  --terracotta-dark: oklch(74% 0.11 45);
-  --terracotta-soft-dark: oklch(24% 0.042 42);
-  --slate-dark: oklch(73% 0.09 230);
-  --slate-soft-dark: oklch(22% 0.038 232);
-  --amber-dark: oklch(78% 0.105 80);
-  --amber-soft-dark: oklch(24% 0.038 78);
-  --danger-dark: oklch(72% 0.13 26);
-  --danger-soft-dark: oklch(24% 0.045 25);
+  --terracotta-light: #c84c1b;
+  --terracotta-soft-light: rgba(220, 91, 40, 0.12);
+  --slate-light: #0369a1;
+  --slate-soft-light: rgba(2, 132, 199, 0.12);
+  --amber-light: #9a5b00;
+  --amber-soft-light: rgba(194, 120, 3, 0.13);
+  --danger-light: #c81e1e;
+  --danger-soft-light: rgba(220, 38, 38, 0.11);
 
-  --glint-dark: oklch(28% 0.016 170);
-  --rim-dark: oklch(34% 0.018 165);
-  --backdrop-dark: oklch(7% 0.01 170 / 0.78);
-  --seg-shadow-dark: inset 0 0 0 1px oklch(34% 0.018 165);
-  --btn-shadow-dark: inset 0 1px 0 oklch(30% 0.016 168), 0 0 0 1px oklch(34% 0.018 165);
-  --btn-primary-shadow-dark: inset 0 1px 0 oklch(80% 0.09 160 / 0.35), 0 0 0 1px oklch(56% 0.1 162);
-  --dialog-shadow-dark: none;
-  --scrollbar-thumb-dark: oklch(38% 0.018 165);
-  --scrollbar-track-dark: oklch(16% 0.012 170);
+  --backdrop-light: rgba(12, 23, 38, 0.48);
+  --seg-shadow-light: 0 2px 8px rgba(15, 35, 65, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --btn-shadow-light: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(15, 35, 65, 0.1), 0 4px 12px -4px rgba(15, 35, 65, 0.1);
+  --btn-primary-shadow-light: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -8px rgba(14, 134, 92, 0.48);
+  --dialog-shadow-light: 0 24px 60px -16px rgba(12, 23, 38, 0.26);
+  --scrollbar-thumb-light: rgba(15, 35, 65, 0.22);
+  --scrollbar-track-light: rgba(237, 243, 249, 0.7);
+  --stars-opacity-light: 0;
+  --grain-opacity-light: 0;
+
+  /* Dark Palette — Window-Seat Night */
+  --bg-dark: #060b14;
+  --sky-zenith-dark: #050a14;
+  --sky-mid-dark: #0b172b;
+  --sky-fade-dark: #060b14;
+  --horizon-dome-top-dark: #10243d;
+  --horizon-dome-bottom-dark: #060b14;
+  --horizon-rim-dark: rgba(125, 211, 252, 0.56);
+  --horizon-glow-dark: rgba(56, 189, 248, 0.22);
+  --ambient-orb-1-dark: rgba(56, 189, 248, 0.13);
+  --ambient-orb-2-dark: rgba(52, 211, 153, 0.11);
+  --ambient-orb-3-dark: rgba(251, 146, 60, 0.08);
+
+  --glass-bg-dark: rgba(15, 25, 43, 0.64);
+  --glass-bg-strong-dark: rgba(20, 33, 56, 0.78);
+  --glass-bg-soft-dark: rgba(255, 255, 255, 0.06);
+  --glass-border-dark: rgba(255, 255, 255, 0.13);
+  --glass-edge-dark: rgba(255, 255, 255, 0.09);
+  --glass-highlight-dark: rgba(255, 255, 255, 0.16);
+  --glass-shadow-dark: 0 22px 54px -18px rgba(0, 0, 0, 0.72), 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  --surface-dark: rgba(15, 25, 43, 0.66);
+  --surface-solid-dark: #0f192b;
+  --surface-alt-dark: rgba(255, 255, 255, 0.06);
+  --surface-hover-dark: rgba(255, 255, 255, 0.11);
+  --border-dark: rgba(255, 255, 255, 0.12);
+  --border-strong-dark: rgba(255, 255, 255, 0.22);
+
+  --text-dark: #f2f6fb;
+  --text-muted-dark: #a6b7cc;
+  --text-subtle-dark: #879cb5;
+
+  --sage-dark: #34d399;
+  --sage-deep-dark: #10b981;
+  --sage-soft-dark: rgba(52, 211, 153, 0.16);
+  --sage-ink-dark: #041d15;
+  --focus-dark: #34d399;
+
+  --terracotta-dark: #fb923c;
+  --terracotta-soft-dark: rgba(251, 146, 60, 0.15);
+  --slate-dark: #38bdf8;
+  --slate-soft-dark: rgba(56, 189, 248, 0.15);
+  --amber-dark: #fbbf24;
+  --amber-soft-dark: rgba(251, 191, 36, 0.15);
+  --danger-dark: #f87171;
+  --danger-soft-dark: rgba(248, 113, 113, 0.15);
+
+  --backdrop-dark: rgba(2, 6, 14, 0.78);
+  --seg-shadow-dark: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --btn-shadow-dark: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --btn-primary-shadow-dark: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px -10px rgba(52, 211, 153, 0.5);
+  --dialog-shadow-dark: 0 28px 70px -18px rgba(0, 0, 0, 0.8);
+  --scrollbar-thumb-dark: rgba(255, 255, 255, 0.22);
+  --scrollbar-track-dark: rgba(6, 11, 20, 0.7);
+  --stars-opacity-dark: 0.72;
   --grain-opacity-dark: 0;
 
-  /* Active semantic tokens (light default) */
+  /* Active semantic tokens (light default fallback) */
   --bg: var(--bg-light);
+  --sky-zenith: var(--sky-zenith-light);
+  --sky-mid: var(--sky-mid-light);
+  --sky-fade: var(--sky-fade-light);
+  --horizon-dome-top: var(--horizon-dome-top-light);
+  --horizon-dome-bottom: var(--horizon-dome-bottom-light);
+  --horizon-rim: var(--horizon-rim-light);
+  --horizon-glow: var(--horizon-glow-light);
+  --ambient-orb-1: var(--ambient-orb-1-light);
+  --ambient-orb-2: var(--ambient-orb-2-light);
+  --ambient-orb-3: var(--ambient-orb-3-light);
+
+  --glass-bg: var(--glass-bg-light);
+  --glass-bg-strong: var(--glass-bg-strong-light);
+  --glass-bg-soft: var(--glass-bg-soft-light);
+  --glass-border: var(--glass-border-light);
+  --glass-edge: var(--glass-edge-light);
+  --glass-highlight: var(--glass-highlight-light);
+  --glass-shadow: var(--glass-shadow-light);
+
   --surface: var(--surface-light);
+  --surface-solid: var(--surface-solid-light);
   --surface-alt: var(--surface-alt-light);
   --surface-hover: var(--surface-hover-light);
   --border: var(--border-light);
@@ -108,8 +174,6 @@
   --danger: var(--danger-light);
   --danger-soft: var(--danger-soft-light);
 
-  --glint: var(--glint-light);
-  --rim: var(--rim-light);
   --color-backdrop: var(--backdrop-light);
   --shadow-seg: var(--seg-shadow-light);
   --shadow-btn: var(--btn-shadow-light);
@@ -117,9 +181,10 @@
   --shadow-dialog: var(--dialog-shadow-light);
   --scrollbar-thumb: var(--scrollbar-thumb-light);
   --scrollbar-track: var(--scrollbar-track-light);
+  --stars-opacity: var(--stars-opacity-light);
   --grain-opacity: var(--grain-opacity-light);
 
-  /* Hallmark role aliases */
+  /* Role aliases */
   --color-paper: var(--bg);
   --color-paper-2: var(--surface-alt);
   --color-paper-3: var(--surface-hover);
@@ -136,7 +201,27 @@
 
   @media (prefers-color-scheme: dark) {
     --bg: var(--bg-dark);
+    --sky-zenith: var(--sky-zenith-dark);
+    --sky-mid: var(--sky-mid-dark);
+    --sky-fade: var(--sky-fade-dark);
+    --horizon-dome-top: var(--horizon-dome-top-dark);
+    --horizon-dome-bottom: var(--horizon-dome-bottom-dark);
+    --horizon-rim: var(--horizon-rim-dark);
+    --horizon-glow: var(--horizon-glow-dark);
+    --ambient-orb-1: var(--ambient-orb-1-dark);
+    --ambient-orb-2: var(--ambient-orb-2-dark);
+    --ambient-orb-3: var(--ambient-orb-3-dark);
+
+    --glass-bg: var(--glass-bg-dark);
+    --glass-bg-strong: var(--glass-bg-strong-dark);
+    --glass-bg-soft: var(--glass-bg-soft-dark);
+    --glass-border: var(--glass-border-dark);
+    --glass-edge: var(--glass-edge-dark);
+    --glass-highlight: var(--glass-highlight-dark);
+    --glass-shadow: var(--glass-shadow-dark);
+
     --surface: var(--surface-dark);
+    --surface-solid: var(--surface-solid-dark);
     --surface-alt: var(--surface-alt-dark);
     --surface-hover: var(--surface-hover-dark);
     --border: var(--border-dark);
@@ -159,8 +244,6 @@
     --danger: var(--danger-dark);
     --danger-soft: var(--danger-soft-dark);
 
-    --glint: var(--glint-dark);
-    --rim: var(--rim-dark);
     --color-backdrop: var(--backdrop-dark);
     --shadow-seg: var(--seg-shadow-dark);
     --shadow-btn: var(--btn-shadow-dark);
@@ -168,12 +251,32 @@
     --shadow-dialog: var(--dialog-shadow-dark);
     --scrollbar-thumb: var(--scrollbar-thumb-dark);
     --scrollbar-track: var(--scrollbar-track-dark);
+    --stars-opacity: var(--stars-opacity-dark);
     --grain-opacity: var(--grain-opacity-dark);
   }
 
   @supports (color: light-dark(white, black)) {
     --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --sky-zenith: light-dark(var(--sky-zenith-light), var(--sky-zenith-dark));
+    --sky-mid: light-dark(var(--sky-mid-light), var(--sky-mid-dark));
+    --sky-fade: light-dark(var(--sky-fade-light), var(--sky-fade-dark));
+    --horizon-dome-top: light-dark(var(--horizon-dome-top-light), var(--horizon-dome-top-dark));
+    --horizon-dome-bottom: light-dark(var(--horizon-dome-bottom-light), var(--horizon-dome-bottom-dark));
+    --horizon-rim: light-dark(var(--horizon-rim-light), var(--horizon-rim-dark));
+    --horizon-glow: light-dark(var(--horizon-glow-light), var(--horizon-glow-dark));
+    --ambient-orb-1: light-dark(var(--ambient-orb-1-light), var(--ambient-orb-1-dark));
+    --ambient-orb-2: light-dark(var(--ambient-orb-2-light), var(--ambient-orb-2-dark));
+    --ambient-orb-3: light-dark(var(--ambient-orb-3-light), var(--ambient-orb-3-dark));
+
+    --glass-bg: light-dark(var(--glass-bg-light), var(--glass-bg-dark));
+    --glass-bg-strong: light-dark(var(--glass-bg-strong-light), var(--glass-bg-strong-dark));
+    --glass-bg-soft: light-dark(var(--glass-bg-soft-light), var(--glass-bg-soft-dark));
+    --glass-border: light-dark(var(--glass-border-light), var(--glass-border-dark));
+    --glass-edge: light-dark(var(--glass-edge-light), var(--glass-edge-dark));
+    --glass-highlight: light-dark(var(--glass-highlight-light), var(--glass-highlight-dark));
+
     --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-solid: light-dark(var(--surface-solid-light), var(--surface-solid-dark));
     --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
     --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
     --border: light-dark(var(--border-light), var(--border-dark));
@@ -196,8 +299,6 @@
     --danger: light-dark(var(--danger-light), var(--danger-dark));
     --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
 
-    --glint: light-dark(var(--glint-light), var(--glint-dark));
-    --rim: light-dark(var(--rim-light), var(--rim-dark));
     --color-backdrop: light-dark(var(--backdrop-light), var(--backdrop-dark));
     --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
     --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
@@ -208,46 +309,51 @@
 
   &:has(> head > meta[name='color-scheme'][content='dark']) {
     color-scheme: dark;
+    --glass-shadow: var(--glass-shadow-dark);
     --shadow-seg: var(--seg-shadow-dark);
     --shadow-btn: var(--btn-shadow-dark);
     --shadow-btn-primary: var(--btn-primary-shadow-dark);
     --shadow-dialog: var(--dialog-shadow-dark);
+    --stars-opacity: var(--stars-opacity-dark);
     --grain-opacity: var(--grain-opacity-dark);
   }
 
   &:has(> head > meta[name='color-scheme'][content='light']) {
     color-scheme: light;
+    --glass-shadow: var(--glass-shadow-light);
     --shadow-seg: var(--seg-shadow-light);
     --shadow-btn: var(--btn-shadow-light);
     --shadow-btn-primary: var(--btn-primary-shadow-light);
     --shadow-dialog: var(--dialog-shadow-light);
+    --stars-opacity: var(--stars-opacity-light);
     --grain-opacity: var(--grain-opacity-light);
   }
 
   accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
-  /* Spacing & motion tokens */
-  --space-3xs: 2px;
+  /* Strict 8-point grid spacing */
+  --space-3xs: 4px;
   --space-2xs: 4px;
   --space-xs: 8px;
   --space-sm: 12px;
   --space-md: 16px;
   --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-micro: 120ms;
-  --dur-short: 200ms;
+  --dur-short: 220ms;
 
-  /* Dose radii: 10px controls, 14px plates */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 14px;
+  /* Glass Radii */
+  --radius-sm: 14px;
+  --radius-md: 24px;
+  --radius-lg: 28px;
   --radius-pill: 999px;
-  --rail-width: 240px;
-  --bottom-nav-height: 68px;
+  --rail-width: 248px;
+  --bottom-nav-height: 76px;
 }
 
 @supports not (scrollbar-color: auto) {

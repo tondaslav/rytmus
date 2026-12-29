@@ -5,7 +5,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Home,
+  Moon,
   Settings,
+  Sun,
   Utensils,
 } from 'lucide-react';
 import { FitnessImportModal } from './components/FitnessImportModal';
@@ -113,6 +115,21 @@ function applyThemeMeta(pref: ThemePreference) {
   if (meta) {
     meta.setAttribute('content', pref === 'system' ? 'light dark' : pref);
   }
+  const existingOverride = document.getElementById('theme-color-override') as HTMLMetaElement | null;
+  if (pref === 'system') {
+    existingOverride?.remove();
+    return;
+  }
+  const color = pref === 'dark' ? '#060b14' : '#b7d4f2';
+  if (existingOverride) {
+    existingOverride.content = color;
+  } else {
+    const tag = document.createElement('meta');
+    tag.id = 'theme-color-override';
+    tag.name = 'theme-color';
+    tag.content = color;
+    document.head.appendChild(tag);
+  }
 }
 
 export function App() {
@@ -214,6 +231,13 @@ export function App() {
       // ignore storage errors
     }
   }, []);
+
+  const renderedDark = themePref === 'dark' || (themePref === 'system' && systemIsDark);
+  const handleQuickToggleTheme = useCallback(() => {
+    const target: 'light' | 'dark' = renderedDark ? 'light' : 'dark';
+    const systemScheme: 'light' | 'dark' = systemIsDark ? 'dark' : 'light';
+    handleChangeTheme(target === systemScheme ? 'system' : target);
+  }, [renderedDark, systemIsDark, handleChangeTheme]);
 
   const runSync = useCallback(
     async (configOverride?: GistSyncConfig, silent = false) => {
@@ -650,8 +674,11 @@ export function App() {
           : 'Dočasná paměť';
   const syncClass = syncError ? 'error' : !idbOk ? 'warn' : gistConfig ? 'ok' : '';
 
+  const dateShort = isTodayIso(date) ? 'Dnes' : dateHeader.label.replace(/^[^,]+,\s*/, '');
+
   return (
     <div className="app-shell">
+      <div className="ambient-backdrop" aria-hidden="true" />
       <aside className="side-rail" aria-label="Hlavní navigace">
         <div>
           <div className="brand-lockup">
@@ -674,8 +701,19 @@ export function App() {
         </div>
 
         <div className="rail-footer">
-          <span className={`sync-indicator ${syncClass}`}>{syncLabel}</span>
-          <span className="subtle" style={{ fontSize: '0.75rem', paddingInline: '0.2rem' }}>
+          <div className="rail-footer-row">
+            <span className={`sync-indicator ${syncClass}`}>{syncLabel}</span>
+            <button
+              type="button"
+              className="icon-btn glass-icon-btn"
+              aria-label={renderedDark ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim'}
+              title={renderedDark ? 'Denní režim' : 'Noční režim'}
+              onClick={handleQuickToggleTheme}
+            >
+              {renderedDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+          </div>
+          <span className="subtle meta-copy" style={{ paddingInline: '4px' }}>
             {state.profile.goalMode === 'maintain'
               ? 'Klidný režim · 0 Kč'
               : state.profile.goalMode === 'cut'
@@ -685,19 +723,29 @@ export function App() {
         </div>
       </aside>
 
-      <main className="main-area">
+      <main className={`main-area ${tab === 'today' ? 'is-today-view' : ''}`}>
         <div className="mobile-topbar">
           <div className="brand-lockup">
             <BrandMark />
             <span>Rytmus</span>
           </div>
-          <span className={`sync-indicator ${syncClass}`}>{syncLabel}</span>
+          <div className="btn-row">
+            <span className={`sync-indicator ${syncClass}`}>{syncLabel}</span>
+            <button
+              type="button"
+              className="icon-btn glass-icon-btn"
+              aria-label={renderedDark ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim'}
+              onClick={handleQuickToggleTheme}
+            >
+              {renderedDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+          </div>
         </div>
 
         <header className="page-header">
           <div className="page-header-copy">
             <h1>{tab === 'today' ? dateHeader.label : TAB_TITLES[tab].title}</h1>
-            <p className="muted" style={{ fontSize: '0.9rem' }}>
+            <p className="muted meta-copy">
               {tab === 'today' ? dateHeader.subtitle : TAB_TITLES[tab].subtitle}
             </p>
           </div>
@@ -711,9 +759,7 @@ export function App() {
               >
                 <ChevronLeft size={18} />
               </button>
-              <span className="date-switcher-label">
-                {isTodayIso(date) ? 'Dnes' : dateHeader.label.replace(/^[^,]+,\s*/, '')}
-              </span>
+              <span className="date-switcher-label">{dateShort}</span>
               <button
                 type="button"
                 aria-label="Následující den"
@@ -726,7 +772,7 @@ export function App() {
         </header>
 
         {!idbOk && (
-          <div className="notice amber" style={{ marginBlockEnd: '1rem' }}>
+          <div className="notice amber" style={{ marginBlockEnd: '16px' }}>
             Tento prohlížeč omezuje lokální úložiště — pro trvalé ukládání doporučujeme otevřít aplikaci napřímo nebo používat zálohu (.json).
           </div>
         )}
@@ -734,6 +780,13 @@ export function App() {
         {tab === 'today' && (
           <TodayView
             date={date}
+            dateLabel={dateHeader.label}
+            dateShort={dateShort}
+            isToday={isTodayIso(date)}
+            onPrevDay={() => setDate((d) => shiftIsoDate(d, -1))}
+            onNextDay={() => setDate((d) => shiftIsoDate(d, 1))}
+            renderedDark={renderedDark}
+            onQuickToggleTheme={handleQuickToggleTheme}
             profile={state.profile}
             todayLog={todayLog}
             todayMeals={todayMeals}
