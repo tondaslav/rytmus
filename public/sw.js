@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rytmus-shell-v1';
+const CACHE_NAME = 'rytmus-shell-v2';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
